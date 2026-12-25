@@ -217,12 +217,12 @@
     streak.title = "Current streak (days in a row with contributions)";
     // Gradient flame: blue-white hot base shading to pale gold tip, with a few sparks drifting up.
     streak.innerHTML =
-      '<svg width="13" height="18" viewBox="-22 -50 46 68" aria-hidden="true" ' +
-      'style="display:inline-block;vertical-align:middle;width:13px;height:18px;overflow:visible">' +
+      '<svg width="15" height="21" viewBox="-22 -50 46 68" aria-hidden="true" ' +
+      'style="display:inline-block;vertical-align:-4px;width:15px;height:21px;overflow:visible">' +
       '<defs><linearGradient id="ghcFlame" x1="0" y1="1" x2="0" y2="0">' +
       '<stop offset="0" stop-color="#F59E0B"/><stop offset="0.5" stop-color="#FDE047"/>' +
       '<stop offset="1" stop-color="#FFFBEB"/></linearGradient></defs>' +
-      '<path fill="url(#ghcFlame)" d="M0,-46 C6,-30 16,-24 17,-10 C18,2 12,12 0,14 C-12,12 -16,2 -13,-8 ' +
+      '<path fill="url(#ghcFlame)" stroke="#FEF3C7" stroke-width="0.6" d="M0,-46 C6,-30 16,-24 17,-10 C18,2 12,12 0,14 C-12,12 -16,2 -13,-8 ' +
       'C-11,-16 -4,-20 -4,-30 C-2,-24 0,-22 2,-22 C2,-32 -2,-38 0,-46Z"/>' +
       '<path fill="#2563EB" opacity="0.9" d="M-12,10 C-16,2 -14,-6 -8,-10 C-10,-2 -9,4 -6,10 Z"/>' +
       '<path fill="#2563EB" opacity="0.9" d="M12,10 C16,2 14,-6 8,-10 C10,-2 9,4 6,10 Z"/>' +
