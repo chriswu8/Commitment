@@ -50,6 +50,27 @@
   font-size: 12px;
   margin-bottom: 8px;
 }
+.ghc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ghc-tabs[hidden] { display: none; }
+.ghc-tab {
+  flex: 1;
+  background: #21262d;
+  color: #8b949e;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font: 12px "Segoe UI", system-ui, sans-serif;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.ghc-tab.on {
+  background: #1f6f3a;
+  color: #ffffff;
+  border-color: #2ea043;
+}
 .ghc-tiles {
   display: grid;
   gap: 3px;

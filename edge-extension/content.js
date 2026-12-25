@@ -3,6 +3,7 @@
   let timer = null;
   let lastData = null;
   let range = "today"; // "today" | "week" | "year"
+  let yearMode = "rolling"; // "rolling" | "calendar", used inside the year view
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -22,8 +23,7 @@
     [
       ["today", "Today"],
       ["week", "Past week"],
-      ["year", "Past year (rolling)"],
-      ["calendar", `Calendar ${new Date().getFullYear()}`],
+      ["year", "Year"],
     ].forEach(([v, label]) => {
       const o = el("option", null, label);
       o.value = v;
@@ -33,6 +33,7 @@
     select.addEventListener("change", () => {
       range = select.value;
       chrome.storage.local.set({ panelRange: range });
+      if (panel) panel.querySelector(".ghc-tabs").hidden = range !== "year";
       if (lastData) render(lastData);
     });
     head.appendChild(select);
@@ -45,6 +46,25 @@
     panel.appendChild(head);
     panel.appendChild(el("div", "ghc-big"));
     panel.appendChild(el("div", "ghc-sub"));
+
+    // Year view tabs: rolling 12 months vs. the current calendar year.
+    const tabs = el("div", "ghc-tabs");
+    tabs.hidden = range !== "year";
+    const year = new Date().getFullYear();
+    [["rolling", "Rolling year"], ["calendar", `Calendar ${year}`]].forEach(([v, label]) => {
+      const b = el("button", "ghc-tab", label);
+      b.dataset.mode = v;
+      b.addEventListener("click", () => {
+        yearMode = v;
+        chrome.storage.local.set({ yearMode });
+        tabs.querySelectorAll(".ghc-tab").forEach((t) => t.classList.toggle("on", t.dataset.mode === yearMode));
+        if (lastData) render(lastData);
+      });
+      tabs.appendChild(b);
+    });
+    tabs.querySelector(`[data-mode="${yearMode}"]`).classList.add("on");
+    panel.appendChild(tabs);
+
     panel.appendChild(el("div", "ghc-tiles"));
     panel.appendChild(el("div", "ghc-foot"));
     document.documentElement.appendChild(panel);
@@ -95,9 +115,9 @@
       sub.textContent = "Last 7 days";
       tiles.classList.add("ghc-week");
       d.last7.forEach((day) => tiles.appendChild(tile(day, colorForWeek)));
-    } else if (range === "year") {
+    } else if (yearMode === "rolling") {
       big.textContent = `${d.yearTotal} contributions`;
-      sub.textContent = "Past year (rolling)";
+      sub.textContent = "Rolling year (last 12 months)";
       tiles.classList.add("ghc-year");
       d.days.forEach((day) => tiles.appendChild(tile(day, colorForYear)));
     } else {
@@ -150,8 +170,9 @@
     timer = null;
   }
 
-  chrome.storage.local.get(["enabled", "panelRange"], (v) => {
+  chrome.storage.local.get(["enabled", "panelRange", "yearMode"], (v) => {
     if (v.panelRange) range = v.panelRange;
+    if (v.yearMode) yearMode = v.yearMode;
     if (v.enabled) show();
   });
 
