@@ -31,9 +31,24 @@
   color: #8b949e;
   font: 600 12px "Segoe UI", system-ui, sans-serif;
 }
+/* Pin the streak row to one fixed line box so the emoji glyph can't push it up. */
+.ghc-streak {
+  height: 16px;
+  line-height: 16px;
+}
 .ghc-bolt {
+  display: inline-block;
   color: #e3b341;
   font-size: 12px;
+  line-height: 16px;
+  height: 16px;
+  vertical-align: top;
+  font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+}
+.ghc-streak-n {
+  display: inline-block;
+  line-height: 16px;
+  vertical-align: top;
 }
 .ghc-streak-n {
   color: #e6edf3;
