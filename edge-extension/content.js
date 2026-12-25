@@ -159,13 +159,23 @@
   }
 
   // Weekday headers (Mon..Sun or Sun..Sat, following WEEK_START_DAY).
-  function setWeekdayRow(show) {
+  // labels: array of short day names to show, or null to hide the row.
+  function setWeekdayRow(labels) {
     weekdayRow.textContent = "";
-    weekdayRow.hidden = !show;
-    if (!show) return;
-    for (let i = 0; i < 7; i++) {
-      weekdayRow.appendChild(el("span", "ghc-wd", DAY_NAMES[(WEEK_START_DAY + i) % 7]));
-    }
+    weekdayRow.hidden = !labels;
+    if (!labels) return;
+    labels.forEach((name) => weekdayRow.appendChild(el("span", "ghc-wd", name)));
+  }
+
+  // Monday..Sunday (or Sunday..Saturday) in the order the week starts.
+  function weekdayLabels() {
+    return Array.from({ length: 7 }, (_, i) => DAY_NAMES[(WEEK_START_DAY + i) % 7]);
+  }
+
+  // Short day name for a YYYY-MM-DD string, in local time.
+  function dayNameOf(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return DAY_NAMES[new Date(y, m - 1, d).getDay()];
   }
 
   function sumCounts(entries) {
@@ -250,7 +260,7 @@
     tilesEl.textContent = "";
     tilesEl.className = "ghc-tiles";
 
-    setWeekdayRow(range === "week" || range === "month");
+    setWeekdayRow(null); // each view below sets labels only where they line up with weekdays
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
@@ -263,8 +273,11 @@
         const first = DAY_NAMES[WEEK_START_DAY];
         const last = DAY_NAMES[(WEEK_START_DAY + 6) % 7];
         sub.textContent = `This week (${first} to ${last})`;
+        setWeekdayRow(weekdayLabels());
       } else {
         sub.textContent = "Last 7 days, including today";
+        // The last 7 days start on whatever weekday it was 6 days ago, so label each tile by its real day.
+        setWeekdayRow(entries.map((e) => dayNameOf(e.date)));
       }
       drawTiles(entries, "ghc-week");
       setTabs(
@@ -282,11 +295,13 @@
         const entries = monthEntries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
         sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
+        setWeekdayRow(weekdayLabels());
         drawTiles(entries, "ghc-week", true);
       } else {
         const entries = last30Entries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
         sub.textContent = "Last 30 days, including today";
+        // 30 days don't start on a fixed weekday, so no weekday headers here.
         drawTiles(entries, "ghc-week", true);
       }
       setTabs(
