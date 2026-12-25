@@ -290,6 +290,9 @@
         : 0;
       stats.appendChild(el("div", "ghc-stat", diffText));
       stats.appendChild(el("div", "ghc-stat", `Daily average (30 days): ${avg}`));
+      stats.appendChild(
+        el("div", "ghc-stat", `Longest streak ever: ${d.longestStreak} day${d.longestStreak === 1 ? "" : "s"}`)
+      );
       setTabs(null);
     } else if (range === "week") {
       const entries = weekMode === "this" ? weekEntries(d.days) : last7Entries(d.days);
