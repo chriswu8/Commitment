@@ -12,6 +12,7 @@
   let panel = null;
   let tabsEl = null;
   let tilesEl = null;
+  let weekdayRow = null;
   let timer = null;
   let lastData = null;
   let range = "today"; // "today" | "week" | "month" | "year"
@@ -137,7 +138,7 @@
     };
   }
 
-  function drawTiles(entries, cls) {
+  function drawTiles(entries, cls, showNumbers = false) {
     tilesEl.textContent = "";
     tilesEl.className = `ghc-tiles ${cls}`;
     const colorFor = makeScale(entries.map((e) => e.count));
@@ -148,9 +149,23 @@
       } else {
         t.style.background = colorFor(e.count);
         t.title = e.date ? `${e.date}: ${e.count} contributions` : "";
+        if (showNumbers && e.date) {
+          // Day of the month, small and faint in the tile's corner.
+          t.appendChild(el("span", "ghc-daynum", String(parseInt(e.date.slice(8), 10))));
+        }
       }
       tilesEl.appendChild(t);
     });
+  }
+
+  // Weekday headers (Mon..Sun or Sun..Sat, following WEEK_START_DAY).
+  function setWeekdayRow(show) {
+    weekdayRow.textContent = "";
+    weekdayRow.hidden = !show;
+    if (!show) return;
+    for (let i = 0; i < 7; i++) {
+      weekdayRow.appendChild(el("span", "ghc-wd", DAY_NAMES[(WEEK_START_DAY + i) % 7]));
+    }
   }
 
   function sumCounts(entries) {
@@ -214,6 +229,9 @@
     tabsEl = el("div", "ghc-tabs");
     tabsEl.hidden = true;
     panel.appendChild(tabsEl);
+    weekdayRow = el("div", "ghc-weekdays");
+    weekdayRow.hidden = true;
+    panel.appendChild(weekdayRow);
     tilesEl = el("div", "ghc-tiles");
     panel.appendChild(tilesEl);
     panel.appendChild(el("div", "ghc-foot"));
@@ -231,6 +249,8 @@
     const sub = panel.querySelector(".ghc-sub");
     tilesEl.textContent = "";
     tilesEl.className = "ghc-tiles";
+
+    setWeekdayRow(range === "week" || range === "month");
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
@@ -262,12 +282,12 @@
         const entries = monthEntries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
         sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
-        drawTiles(entries, "ghc-week");
+        drawTiles(entries, "ghc-week", true);
       } else {
         const entries = last30Entries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
         sub.textContent = "Last 30 days, including today";
-        drawTiles(entries, "ghc-week");
+        drawTiles(entries, "ghc-week", true);
       }
       setTabs(
         [["this", "This month"], ["last30", "Last 30 days"]],
