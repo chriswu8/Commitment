@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GitHub Contributions Overlay: Settings</title>
+  <style>
+    body { max-width: 480px; margin: 32px auto; font: 14px "Segoe UI", system-ui, sans-serif; color: #1f2328; }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 6px; margin-top: 4px; font: inherit; }
+    button { margin-top: 18px; padding: 6px 14px; font: inherit; cursor: pointer; }
+    .hint { color: #656d76; font-size: 12px; margin-top: 4px; }
+    #status { margin-left: 10px; color: #1a7f37; }
+  </style>
+</head>
+<body>
+  <h2>Settings</h2>
+  <label for="user">GitHub username</label>
+  <input id="user" autocomplete="off">
+  <label for="token">Personal access token</label>
+  <input id="token" type="password" autocomplete="off">
+  <div class="hint">Read-only token. Stored locally in this browser's extension storage; it is never sent anywhere except api.github.com.</div>
+  <button id="save">Save</button><span id="status"></span>
+  <script src="options.js"></script>
+</body>
+</html>

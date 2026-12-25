@@ -1,0 +1,77 @@
+.ghc-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  width: 300px;
+  padding: 12px 14px 10px;
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box;
+}
+.ghc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ghc-title {
+  font-weight: 600;
+  flex: 1;
+}
+.ghc-range {
+  background: #21262d;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font: 12px "Segoe UI", system-ui, sans-serif;
+  padding: 2px 4px;
+}
+.ghc-x {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.ghc-x:hover { color: #e6edf3; }
+.ghc-big {
+  font-size: 18px;
+  font-weight: 700;
+}
+.ghc-sub {
+  color: #8b949e;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.ghc-tiles {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.ghc-tiles:empty { display: none; }
+.ghc-week { grid-template-columns: repeat(7, 1fr); }
+.ghc-week .ghc-tile { height: 28px; }
+/* Year: 7 rows (Sun..Sat) x ~53 columns, column-major like GitHub's grid. */
+.ghc-year {
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+}
+.ghc-year .ghc-tile { width: 100%; aspect-ratio: 1 / 1; }
+.ghc-tile {
+  border-radius: 2px;
+  background: #161b22;
+}
+.ghc-foot {
+  color: #6e7681;
+  font-size: 11px;
+}
+.ghc-foot:empty { display: none; }

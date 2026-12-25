@@ -1,0 +1,7 @@
+{
+  "user": "your-github-username",
+  "token": "ghp_your_personal_access_token",
+  "notify_email": "you@example.com",
+  "resend_api_key": "re_your_resend_api_key",
+  "from_email": "onboarding@resend.dev"
+}
