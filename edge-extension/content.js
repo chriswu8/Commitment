@@ -19,7 +19,12 @@
     head.appendChild(el("span", "ghc-title", "GitHub"));
 
     const select = el("select", "ghc-range");
-    [["today", "Today"], ["week", "Past week"], ["year", "Past year"]].forEach(([v, label]) => {
+    [
+      ["today", "Today"],
+      ["week", "Past week"],
+      ["year", "Past year (rolling)"],
+      ["calendar", `Calendar ${new Date().getFullYear()}`],
+    ].forEach(([v, label]) => {
       const o = el("option", null, label);
       o.value = v;
       select.appendChild(o);
@@ -90,11 +95,27 @@
       sub.textContent = "Last 7 days";
       tiles.classList.add("ghc-week");
       d.last7.forEach((day) => tiles.appendChild(tile(day, colorForWeek)));
-    } else {
+    } else if (range === "year") {
       big.textContent = `${d.yearTotal} contributions`;
-      sub.textContent = "Past year";
+      sub.textContent = "Past year (rolling)";
       tiles.classList.add("ghc-year");
       d.days.forEach((day) => tiles.appendChild(tile(day, colorForYear)));
+    } else {
+      // Calendar year: Jan 1 through today, aligned so each column starts on a Sunday.
+      const year = new Date().getFullYear();
+      const yearDays = d.days.filter((day) => day.date.startsWith(String(year)));
+      const total = yearDays.reduce((s, day) => s + day.contributionCount, 0);
+      big.textContent = `${total} contributions`;
+      sub.textContent = `Calendar ${year} (Jan 1 to today)`;
+      tiles.classList.add("ghc-year");
+      const colorForCal = makeScale(yearDays);
+      const offset = new Date(year, 0, 1).getDay(); // blank tiles before Jan 1
+      for (let i = 0; i < offset; i++) {
+        const blank = el("div", "ghc-tile");
+        blank.style.background = "transparent";
+        tiles.appendChild(blank);
+      }
+      yearDays.forEach((day) => tiles.appendChild(tile(day, colorForCal)));
     }
     panel.querySelector(".ghc-foot").textContent = `Updated ${new Date(d.updated).toLocaleTimeString()}`;
   }
