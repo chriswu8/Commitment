@@ -19,8 +19,7 @@
     "128": "icon128.png"
   },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "GitHub Contributions",
+    "default_title": "Commitment: click to show or hide the panel",
     "default_icon": {
       "16": "icon16.png",
       "48": "icon48.png",

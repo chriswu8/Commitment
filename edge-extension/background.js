@@ -125,6 +125,11 @@ async function loadStats() {
   };
 }
 
+chrome.action.onClicked.addListener(async () => {
+  const { enabled } = await chrome.storage.local.get("enabled");
+  await chrome.storage.local.set({ enabled: !enabled });
+});
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.type === "stats") {
     loadStats()
