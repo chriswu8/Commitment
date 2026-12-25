@@ -1,9 +1,22 @@
 (() => {
+  // Week starts on Monday (1). Use 0 for Sunday-to-Saturday weeks.
+  const WEEK_START_DAY = 1;
+  const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  // Palette from empty to brightest.
+  const PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
+
   let panel = null;
+  let tabsEl = null;
+  let tilesEl = null;
   let timer = null;
   let lastData = null;
-  let range = "today"; // "today" | "week" | "year"
-  let yearMode = "rolling"; // "rolling" | "calendar", used inside the year view
+  let range = "today"; // "today" | "week" | "month" | "year"
+  let weekMode = "this"; // "this" | "last7"
+  let yearMode = "rolling"; // "rolling" | "calendar"
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -12,19 +25,140 @@
     return n;
   }
 
+  // YYYY-MM-DD in local time.
+  function ymd(d) {
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  function byDate(days) {
+    const map = new Map();
+    days.forEach((d) => map.set(d.date, d));
+    return map;
+  }
+
+  // Each entry: { date, count }. count === null means a blank or future slot.
+  function weekEntries(days) {
+    const now = new Date();
+    const today = ymd(now);
+    const offset = (now.getDay() - WEEK_START_DAY + 7) % 7;
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const map = byDate(days);
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = ymd(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+      if (date > today) return { date, count: null };
+      const hit = map.get(date);
+      return { date, count: hit ? hit.contributionCount : 0 };
+    });
+  }
+
+  function last7Entries(days) {
+    const today = ymd(new Date());
+    return days
+      .filter((d) => d.date <= today)
+      .slice(-7)
+      .map((d) => ({ date: d.date, count: d.contributionCount }));
+  }
+
+  function monthEntries(days) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const today = ymd(now);
+    const map = byDate(days);
+    const lead = (new Date(y, m, 1).getDay() - WEEK_START_DAY + 7) % 7;
+    const count = new Date(y, m + 1, 0).getDate();
+    const out = Array.from({ length: lead }, () => ({ date: null, count: null }));
+    for (let day = 1; day <= count; day++) {
+      const date = ymd(new Date(y, m, day));
+      if (date > today) {
+        out.push({ date, count: null });
+      } else {
+        const hit = map.get(date);
+        out.push({ date, count: hit ? hit.contributionCount : 0 });
+      }
+    }
+    return out;
+  }
+
+  function calendarYearEntries(days, year) {
+    const today = ymd(new Date());
+    const map = byDate(days);
+    const lead = new Date(year, 0, 1).getDay(); // Sunday-first, like GitHub's grid
+    const out = Array.from({ length: lead }, () => ({ date: null, count: null }));
+    const jan1 = new Date(year, 0, 1);
+    const now = new Date();
+    for (let d = new Date(jan1); d <= now; d.setDate(d.getDate() + 1)) {
+      const date = ymd(d);
+      const hit = map.get(date);
+      out.push({ date, count: hit ? hit.contributionCount : 0 });
+    }
+    return out;
+  }
+
+  // Palette by relative size: on a log scale against the busiest entry in the view,
+  // so one huge day doesn't squash the rest into one shade.
+  function makeScale(counts) {
+    const real = counts.filter((c) => c !== null);
+    const max = Math.max(0, ...real);
+    const logMax = Math.log(1 + max) || 1;
+    return (count) => {
+      if (!count) return PALETTE[0];
+      const r = Math.log(1 + count) / logMax;
+      if (r < 0.25) return PALETTE[1];
+      if (r < 0.5) return PALETTE[2];
+      if (r < 0.75) return PALETTE[3];
+      return PALETTE[4];
+    };
+  }
+
+  function drawTiles(entries, cls) {
+    tilesEl.textContent = "";
+    tilesEl.className = `ghc-tiles ${cls}`;
+    const colorFor = makeScale(entries.map((e) => e.count));
+    entries.forEach((e) => {
+      const t = el("div", "ghc-tile");
+      if (e.count === null) {
+        t.style.background = "transparent";
+      } else {
+        t.style.background = colorFor(e.count);
+        t.title = e.date ? `${e.date}: ${e.count} contributions` : "";
+      }
+      tilesEl.appendChild(t);
+    });
+  }
+
+  function sumCounts(entries) {
+    return entries.reduce((s, e) => s + (e.count || 0), 0);
+  }
+
+  // Tab bar: shows options for the current view, or hides itself.
+  function setTabs(options, current, onPick) {
+    tabsEl.textContent = "";
+    if (!options) {
+      tabsEl.hidden = true;
+      return;
+    }
+    tabsEl.hidden = false;
+    options.forEach(([value, label]) => {
+      const b = el("button", "ghc-tab", label);
+      b.dataset.mode = value;
+      if (value === current) b.classList.add("on");
+      b.addEventListener("click", () => onPick(value));
+      tabsEl.appendChild(b);
+    });
+  }
+
   function build() {
     if (panel) return;
     panel = el("div", "ghc-panel");
 
     const head = el("div", "ghc-head");
-    head.appendChild(el("span", "ghc-title", "GitHub"));
+    head.appendChild(el("span", "ghc-title", "Commitment"));
 
     const select = el("select", "ghc-range");
-    [
-      ["today", "Today"],
-      ["week", "Past week"],
-      ["year", "Year"],
-    ].forEach(([v, label]) => {
+    [["today", "Today"], ["week", "Week"], ["month", "Month"], ["year", "Year"]].forEach(([v, label]) => {
       const o = el("option", null, label);
       o.value = v;
       select.appendChild(o);
@@ -33,7 +167,6 @@
     select.addEventListener("change", () => {
       range = select.value;
       chrome.storage.local.set({ panelRange: range });
-      if (panel) panel.querySelector(".ghc-tabs").hidden = range !== "year";
       if (lastData) render(lastData);
     });
     head.appendChild(select);
@@ -46,96 +179,81 @@
     panel.appendChild(head);
     panel.appendChild(el("div", "ghc-big"));
     panel.appendChild(el("div", "ghc-sub"));
-
-    // Year view tabs: rolling 12 months vs. the current calendar year.
-    const tabs = el("div", "ghc-tabs");
-    tabs.hidden = range !== "year";
-    const year = new Date().getFullYear();
-    [["rolling", "Rolling year"], ["calendar", `Calendar ${year}`]].forEach(([v, label]) => {
-      const b = el("button", "ghc-tab", label);
-      b.dataset.mode = v;
-      b.addEventListener("click", () => {
-        yearMode = v;
-        chrome.storage.local.set({ yearMode });
-        tabs.querySelectorAll(".ghc-tab").forEach((t) => t.classList.toggle("on", t.dataset.mode === yearMode));
-        if (lastData) render(lastData);
-      });
-      tabs.appendChild(b);
-    });
-    tabs.querySelector(`[data-mode="${yearMode}"]`).classList.add("on");
-    panel.appendChild(tabs);
-
-    panel.appendChild(el("div", "ghc-tiles"));
+    tabsEl = el("div", "ghc-tabs");
+    tabsEl.hidden = true;
+    panel.appendChild(tabsEl);
+    tilesEl = el("div", "ghc-tiles");
+    panel.appendChild(tilesEl);
     panel.appendChild(el("div", "ghc-foot"));
     document.documentElement.appendChild(panel);
-  }
-
-  // Palette from empty to brightest. Brightness follows how many contributions a day has,
-  // on a log scale against the busiest day in the past year, so one huge day doesn't
-  // squash every other day into the same shade.
-  const PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
-
-  function makeScale(days) {
-    const max = Math.max(0, ...days.map((d) => d.contributionCount));
-    const logMax = Math.log(1 + max) || 1;
-    return (count) => {
-      if (!count) return PALETTE[0];
-      const r = Math.log(1 + count) / logMax; // 0..1
-      if (r < 0.25) return PALETTE[1];
-      if (r < 0.5) return PALETTE[2];
-      if (r < 0.75) return PALETTE[3];
-      return PALETTE[4];
-    };
-  }
-
-  function tile(day, colorFor) {
-    const t = el("div", "ghc-tile");
-    t.style.background = colorFor(day.contributionCount);
-    t.title = `${day.date}: ${day.contributionCount} contributions`;
-    return t;
   }
 
   function render(d) {
     lastData = d;
     const big = panel.querySelector(".ghc-big");
     const sub = panel.querySelector(".ghc-sub");
-    const tiles = panel.querySelector(".ghc-tiles");
-    tiles.textContent = "";
-    tiles.className = "ghc-tiles";
-
-    // Week view is relative to the busiest day of that week; year view to the busiest day of the year.
-    const colorForWeek = makeScale(d.last7);
-    const colorForYear = makeScale(d.days);
+    tilesEl.textContent = "";
+    tilesEl.className = "ghc-tiles";
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
       sub.textContent = `${d.todayTotal} contributions today`;
+      setTabs(null);
     } else if (range === "week") {
-      big.textContent = `${d.weekTotal} contributions`;
-      sub.textContent = "Last 7 days";
-      tiles.classList.add("ghc-week");
-      d.last7.forEach((day) => tiles.appendChild(tile(day, colorForWeek)));
+      const entries = weekMode === "this" ? weekEntries(d.days) : last7Entries(d.days);
+      big.textContent = `${sumCounts(entries)} contributions`;
+      if (weekMode === "this") {
+        const first = DAY_NAMES[WEEK_START_DAY];
+        const last = DAY_NAMES[(WEEK_START_DAY + 6) % 7];
+        sub.textContent = `This week (${first} to ${last})`;
+      } else {
+        sub.textContent = "Last 7 days, including today";
+      }
+      drawTiles(entries, "ghc-week");
+      setTabs(
+        [["this", "This week"], ["last7", "Last 7 days"]],
+        weekMode,
+        (v) => {
+          weekMode = v;
+          chrome.storage.local.set({ weekMode });
+          render(lastData);
+        }
+      );
+    } else if (range === "month") {
+      const entries = monthEntries(d.days);
+      const now = new Date();
+      big.textContent = `${sumCounts(entries)} contributions`;
+      sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
+      drawTiles(entries, "ghc-week");
+      setTabs(null);
     } else if (yearMode === "rolling") {
       big.textContent = `${d.yearTotal} contributions`;
       sub.textContent = "Rolling year (last 12 months)";
-      tiles.classList.add("ghc-year");
-      d.days.forEach((day) => tiles.appendChild(tile(day, colorForYear)));
+      drawTiles(d.days.map((x) => ({ date: x.date, count: x.contributionCount })), "ghc-year");
+      setTabs(
+        [["rolling", "Rolling year"], ["calendar", `Calendar ${new Date().getFullYear()}`]],
+        yearMode,
+        (v) => {
+          yearMode = v;
+          chrome.storage.local.set({ yearMode });
+          render(lastData);
+        }
+      );
     } else {
-      // Calendar year: Jan 1 through today, aligned so each column starts on a Sunday.
       const year = new Date().getFullYear();
-      const yearDays = d.days.filter((day) => day.date.startsWith(String(year)));
-      const total = yearDays.reduce((s, day) => s + day.contributionCount, 0);
-      big.textContent = `${total} contributions`;
+      const entries = calendarYearEntries(d.days, year);
+      big.textContent = `${sumCounts(entries)} contributions`;
       sub.textContent = `Calendar ${year} (Jan 1 to today)`;
-      tiles.classList.add("ghc-year");
-      const colorForCal = makeScale(yearDays);
-      const offset = new Date(year, 0, 1).getDay(); // blank tiles before Jan 1
-      for (let i = 0; i < offset; i++) {
-        const blank = el("div", "ghc-tile");
-        blank.style.background = "transparent";
-        tiles.appendChild(blank);
-      }
-      yearDays.forEach((day) => tiles.appendChild(tile(day, colorForCal)));
+      drawTiles(entries, "ghc-year");
+      setTabs(
+        [["rolling", "Rolling year"], ["calendar", `Calendar ${year}`]],
+        yearMode,
+        (v) => {
+          yearMode = v;
+          chrome.storage.local.set({ yearMode });
+          render(lastData);
+        }
+      );
     }
     panel.querySelector(".ghc-foot").textContent = `Updated ${new Date(d.updated).toLocaleTimeString()}`;
   }
@@ -170,8 +288,9 @@
     timer = null;
   }
 
-  chrome.storage.local.get(["enabled", "panelRange", "yearMode"], (v) => {
+  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "yearMode"], (v) => {
     if (v.panelRange) range = v.panelRange;
+    if (v.weekMode) weekMode = v.weekMode;
     if (v.yearMode) yearMode = v.yearMode;
     if (v.enabled) show();
   });
