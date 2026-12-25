@@ -33,8 +33,6 @@
 }
 /* Pin the streak row to one fixed line box so the emoji glyph can't push it up. */
 .ghc-streak {
-  height: 16px;
-  line-height: 16px;
   margin-right: 8px;
 }
 .ghc-bolt {
