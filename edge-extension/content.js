@@ -45,9 +45,26 @@
     document.documentElement.appendChild(panel);
   }
 
-  function tile(day) {
+  // Palette from empty to brightest. Brightness follows how many contributions a day has,
+  // relative to the rest of the past year (quartiles of non-zero days).
+  const PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
+
+  function makeScale(days) {
+    const counts = days.map((d) => d.contributionCount).filter((c) => c > 0).sort((a, b) => a - b);
+    const q = (p) => (counts.length ? counts[Math.min(counts.length - 1, Math.floor(p * counts.length))] : 0);
+    const cuts = [q(0.25), q(0.5), q(0.75)];
+    return (count) => {
+      if (!count) return PALETTE[0];
+      if (count <= cuts[0]) return PALETTE[1];
+      if (count <= cuts[1]) return PALETTE[2];
+      if (count <= cuts[2]) return PALETTE[3];
+      return PALETTE[4];
+    };
+  }
+
+  function tile(day, colorFor) {
     const t = el("div", "ghc-tile");
-    t.style.background = day.color || "#161b22";
+    t.style.background = colorFor(day.contributionCount);
     t.title = `${day.date}: ${day.contributionCount} contributions`;
     return t;
   }
@@ -60,6 +77,9 @@
     tiles.textContent = "";
     tiles.className = "ghc-tiles";
 
+    // One scale for every view, so the same day always gets the same color.
+    const colorFor = makeScale(d.days);
+
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
       sub.textContent = `${d.todayTotal} contributions today`;
@@ -67,12 +87,12 @@
       big.textContent = `${d.weekTotal} contributions`;
       sub.textContent = "Last 7 days";
       tiles.classList.add("ghc-week");
-      d.last7.forEach((day) => tiles.appendChild(tile(day)));
+      d.last7.forEach((day) => tiles.appendChild(tile(day, colorFor)));
     } else {
       big.textContent = `${d.yearTotal} contributions`;
       sub.textContent = "Past year";
       tiles.classList.add("ghc-year");
-      d.days.forEach((day) => tiles.appendChild(tile(day)));
+      d.days.forEach((day) => tiles.appendChild(tile(day, colorFor)));
     }
     panel.querySelector(".ghc-foot").textContent = `Updated ${new Date(d.updated).toLocaleTimeString()}`;
   }
