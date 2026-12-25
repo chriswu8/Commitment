@@ -218,7 +218,7 @@
     // Gradient flame: blue-white hot base shading to pale gold tip, with a few sparks drifting up.
     streak.innerHTML =
       '<svg width="15" height="21" viewBox="-22 -50 46 68" aria-hidden="true" ' +
-      'style="display:inline-block;vertical-align:-4px;width:15px;height:21px;overflow:visible">' +
+      'style="display:block;margin:0 3px 0 0;width:15px;height:21px;overflow:visible">' +
       '<defs><linearGradient id="ghcFlame" x1="0" y1="1" x2="0" y2="0">' +
       '<stop offset="0" stop-color="#F59E0B"/><stop offset="0.5" stop-color="#FDE047"/>' +
       '<stop offset="1" stop-color="#FFFBEB"/></linearGradient></defs>' +
