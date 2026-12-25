@@ -241,6 +241,10 @@
     panel.appendChild(head);
     panel.appendChild(el("div", "ghc-big"));
     panel.appendChild(el("div", "ghc-sub"));
+    // Today view only: comparison with yesterday and the 30-day daily average.
+    const stats = el("div", "ghc-stats");
+    stats.hidden = true;
+    panel.appendChild(stats);
     tabsEl = el("div", "ghc-tabs");
     tabsEl.hidden = true;
     panel.appendChild(tabsEl);
@@ -267,9 +271,25 @@
 
     setWeekdayRow(null); // each view below sets labels only where they line up with weekdays
 
+    const stats = panel.querySelector(".ghc-stats");
+    stats.hidden = range !== "today";
+
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
       sub.textContent = `${d.todayTotal} contributions today`;
+      stats.textContent = "";
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yest = byDate(d.days).get(ymd(yesterday));
+      const yestCount = yest ? yest.contributionCount : 0;
+      const diff = d.todayTotal - yestCount;
+      const diffText = diff === 0 ? "same as yesterday" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} vs yesterday`;
+      const last30 = d.days.filter((x) => x.date <= ymd(new Date())).slice(-30);
+      const avg = last30.length
+        ? Math.round(last30.reduce((s, x) => s + x.contributionCount, 0) / last30.length)
+        : 0;
+      stats.appendChild(el("div", "ghc-stat", diffText));
+      stats.appendChild(el("div", "ghc-stat", `Daily average (30 days): ${avg}`));
       setTabs(null);
     } else if (range === "week") {
       const entries = weekMode === "this" ? weekEntries(d.days) : last7Entries(d.days);
