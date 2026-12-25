@@ -1,4 +1,4 @@
-# GitHub Contributions Widget
+# Commitment
 
 A small always-on-top window showing:
 - Commits you made today
