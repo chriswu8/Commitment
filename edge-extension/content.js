@@ -99,12 +99,17 @@
   }
 
   // Last 30 days including today, oldest first; today is the last entry.
+  // Padded at the start so each column matches its weekday header, like the month grid.
   function last30Entries(days) {
     const today = ymd(new Date());
-    return days
+    const picked = days
       .filter((d) => d.date <= today)
       .slice(-30)
       .map((d) => ({ date: d.date, count: d.contributionCount }));
+    if (!picked.length) return picked;
+    const [y, m, dd] = picked[0].date.split("-").map(Number);
+    const lead = (new Date(y, m - 1, dd).getDay() - WEEK_START_DAY + 7) % 7;
+    return [...Array.from({ length: lead }, () => ({ date: null, count: null })), ...picked];
   }
 
   function calendarYearEntries(days, year) {
@@ -301,7 +306,8 @@
         const entries = last30Entries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
         sub.textContent = "Last 30 days, including today";
-        // 30 days don't start on a fixed weekday, so no weekday headers here.
+        // Columns line up with the fixed weekday headers; the first row is padded to the right weekday.
+        setWeekdayRow(weekdayLabels());
         drawTiles(entries, "ghc-week", true);
       }
       setTabs(
