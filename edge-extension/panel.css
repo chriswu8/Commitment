@@ -30,7 +30,11 @@
   color: #8b949e;
   font: 600 12px "Segoe UI", system-ui, sans-serif;
 }
-.ghc-streak-n { color: #e6edf3; }
+.ghc-streak-n {
+  color: #e6edf3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .ghc-range {
   background: #21262d;
   color: #e6edf3;
