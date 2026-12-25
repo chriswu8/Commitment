@@ -3,7 +3,7 @@
   top: 20px;
   right: 20px;
   z-index: 2147483647;
-  width: 256px;
+  width: 280px;
   padding: 10px 12px 8px;
   background: #0d1117;
   color: #e6edf3;
@@ -35,6 +35,7 @@
 .ghc-streak {
   height: 16px;
   line-height: 16px;
+  margin-right: 8px;
 }
 .ghc-bolt {
   display: inline-block;

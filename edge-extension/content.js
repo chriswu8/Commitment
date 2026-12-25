@@ -226,7 +226,7 @@
     panel.querySelector(".ghc-streak-n").textContent = streakValue;
     // Widen the panel for long streaks (4+ digits) so the header doesn't get cramped.
     const extraDigits = Math.max(0, streakValue.length - 3);
-    panel.style.width = `${Math.min(320, 256 + extraDigits * 14)}px`;
+    panel.style.width = `${Math.min(344, 280 + extraDigits * 14)}px`;
     const big = panel.querySelector(".ghc-big");
     const sub = panel.querySelector(".ghc-sub");
     tilesEl.textContent = "";
