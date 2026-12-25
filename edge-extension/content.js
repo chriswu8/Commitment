@@ -181,15 +181,11 @@
     const head = el("div", "ghc-head");
     head.appendChild(el("span", "ghc-title", "Commitment"));
 
-    // Streak: small lightning-bolt icon and the number of days in a row with at least one commit.
-    // Inline styles so the host page's own CSS can't shift the icon.
+    // Streak: a bolt character inline with the number of days in a row with a commit.
+    // Plain text on the same line avoids any icon-alignment problems.
     const streak = el("span", "ghc-streak");
     streak.title = "Current streak (days in a row with contributions)";
-    streak.innerHTML =
-      '<svg width="11" height="13" viewBox="0 0 24 24" aria-hidden="true" ' +
-      'style="display:block;width:11px;height:13px;flex:none;">' +
-      '<path fill="#e3b341" d="M13 2 4 14h6l-1 8 9-12h-6z"/>' +
-      "</svg>";
+    streak.innerHTML = '<span class="ghc-bolt">⚡</span>';
     streak.appendChild(el("span", "ghc-streak-n", "0"));
     head.appendChild(streak);
 

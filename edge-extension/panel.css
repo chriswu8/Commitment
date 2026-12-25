@@ -31,10 +31,9 @@
   color: #8b949e;
   font: 600 12px "Segoe UI", system-ui, sans-serif;
 }
-.ghc-streak svg {
-  display: block;
-  flex: none;
-  vertical-align: middle;
+.ghc-bolt {
+  color: #e3b341;
+  font-size: 12px;
 }
 .ghc-streak-n {
   color: #e6edf3;
