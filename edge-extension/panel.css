@@ -61,6 +61,11 @@
   border-radius: 6px;
   font: 12px "Segoe UI", system-ui, sans-serif;
   padding: 2px 4px;
+  color-scheme: dark;
+}
+.ghc-range option {
+  background: #21262d;
+  color: #e6edf3;
 }
 .ghc-x {
   background: none;
