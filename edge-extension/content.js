@@ -215,7 +215,18 @@
     // Plain text on the same line avoids any icon-alignment problems.
     const streak = el("span", "ghc-streak");
     streak.title = "Current streak (days in a row with contributions)";
-    streak.innerHTML = '<span class="ghc-bolt">⚡</span>';
+    // Gradient flame: blue-white hot base shading to pale gold tip, with a few sparks drifting up.
+    streak.innerHTML =
+      '<svg width="13" height="18" viewBox="-22 -50 46 68" aria-hidden="true" ' +
+      'style="display:block;width:13px;height:18px;flex:none;overflow:visible">' +
+      '<defs><linearGradient id="ghcFlame" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="#60A5FA"/><stop offset="0.35" stop-color="#FACC15"/>' +
+      '<stop offset="0.75" stop-color="#FDE68A"/><stop offset="1" stop-color="#FEF9C3"/></linearGradient></defs>' +
+      '<path fill="url(#ghcFlame)" d="M0,-46 C6,-30 16,-24 17,-10 C18,2 12,12 0,14 C-12,12 -16,2 -13,-8 ' +
+      'C-11,-16 -4,-20 -4,-30 C-2,-24 0,-22 2,-22 C2,-32 -2,-38 0,-46Z"/>' +
+      '<circle cx="-12" cy="-36" r="1.2" fill="#FDE68A"/><circle cx="12" cy="-40" r="1" fill="#FEF9C3"/>' +
+      '<circle cx="17" cy="-22" r="0.9" fill="#FDE68A"/><circle cx="-17" cy="-28" r="0.9" fill="#FEF9C3"/>' +
+      "</svg>";
     streak.appendChild(el("span", "ghc-streak-n", "0"));
     head.appendChild(streak);
 
