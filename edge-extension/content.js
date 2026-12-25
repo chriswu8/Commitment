@@ -16,6 +16,7 @@
   let lastData = null;
   let range = "today"; // "today" | "week" | "month" | "year"
   let weekMode = "this"; // "this" | "last7"
+  let monthMode = "this"; // "this" | "last30"
   let yearMode = "rolling"; // "rolling" | "calendar"
 
   function el(tag, cls, text) {
@@ -80,6 +81,15 @@
       }
     }
     return out;
+  }
+
+  // Last 30 days including today, oldest first; today is the last entry.
+  function last30Entries(days) {
+    const today = ymd(new Date());
+    return days
+      .filter((d) => d.date <= today)
+      .slice(-30)
+      .map((d) => ({ date: d.date, count: d.contributionCount }));
   }
 
   function calendarYearEntries(days, year) {
@@ -220,12 +230,27 @@
         }
       );
     } else if (range === "month") {
-      const entries = monthEntries(d.days);
       const now = new Date();
-      big.textContent = `${sumCounts(entries)} contributions`;
-      sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
-      drawTiles(entries, "ghc-week");
-      setTabs(null);
+      if (monthMode === "this") {
+        const entries = monthEntries(d.days);
+        big.textContent = `${sumCounts(entries)} contributions`;
+        sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
+        drawTiles(entries, "ghc-week");
+      } else {
+        const entries = last30Entries(d.days);
+        big.textContent = `${sumCounts(entries)} contributions`;
+        sub.textContent = "Last 30 days, including today";
+        drawTiles(entries, "ghc-week");
+      }
+      setTabs(
+        [["this", "This month"], ["last30", "Last 30 days"]],
+        monthMode,
+        (v) => {
+          monthMode = v;
+          chrome.storage.local.set({ monthMode });
+          render(lastData);
+        }
+      );
     } else if (yearMode === "rolling") {
       big.textContent = `${d.yearTotal} contributions`;
       sub.textContent = "Rolling year (last 12 months)";
@@ -288,9 +313,10 @@
     timer = null;
   }
 
-  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "yearMode"], (v) => {
+  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "monthMode", "yearMode"], (v) => {
     if (v.panelRange) range = v.panelRange;
     if (v.weekMode) weekMode = v.weekMode;
+    if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
     if (v.enabled) show();
   });
