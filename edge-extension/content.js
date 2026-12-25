@@ -181,12 +181,14 @@
     const head = el("div", "ghc-head");
     head.appendChild(el("span", "ghc-title", "Commitment"));
 
-    // Streak: small flame icon and the number of days in a row with at least one commit.
+    // Streak: small lightning-bolt icon and the number of days in a row with at least one commit.
+    // Inline styles so the host page's own CSS can't shift the icon.
     const streak = el("span", "ghc-streak");
     streak.title = "Current streak (days in a row with contributions)";
     streak.innerHTML =
-      '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="#39d353" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 3C10 8 11 5 12 2z"/>' +
+      '<svg width="11" height="13" viewBox="0 0 24 24" aria-hidden="true" ' +
+      'style="display:block;width:11px;height:13px;flex:none;">' +
+      '<path fill="#e3b341" d="M13 2 4 14h6l-1 8 9-12h-6z"/>' +
       "</svg>";
     streak.appendChild(el("span", "ghc-streak-n", "0"));
     head.appendChild(streak);
