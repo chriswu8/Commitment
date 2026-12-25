@@ -83,6 +83,20 @@
     return out;
   }
 
+  // Days in a row with at least one contribution, ending today. If today has none yet,
+  // the streak still counts from yesterday, so it doesn't reset before the day is over.
+  function currentStreak(days) {
+    const map = byDate(days);
+    const cursor = new Date();
+    if (!map.get(ymd(cursor))?.contributionCount) cursor.setDate(cursor.getDate() - 1);
+    let n = 0;
+    while (map.get(ymd(cursor))?.contributionCount) {
+      n++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return n;
+  }
+
   // Last 30 days including today, oldest first; today is the last entry.
   function last30Entries(days) {
     const today = ymd(new Date());
@@ -167,6 +181,16 @@
     const head = el("div", "ghc-head");
     head.appendChild(el("span", "ghc-title", "Commitment"));
 
+    // Streak: small flame icon and the number of days in a row with at least one commit.
+    const streak = el("span", "ghc-streak");
+    streak.title = "Current streak (days in a row with contributions)";
+    streak.innerHTML =
+      '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path fill="#39d353" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 3C10 8 11 5 12 2z"/>' +
+      "</svg>";
+    streak.appendChild(el("span", "ghc-streak-n", "0"));
+    head.appendChild(streak);
+
     const select = el("select", "ghc-range");
     [["today", "Today"], ["week", "Week"], ["month", "Month"], ["year", "Year"]].forEach(([v, label]) => {
       const o = el("option", null, label);
@@ -200,6 +224,7 @@
 
   function render(d) {
     lastData = d;
+    panel.querySelector(".ghc-streak-n").textContent = String(currentStreak(d.days));
     const big = panel.querySelector(".ghc-big");
     const sub = panel.querySelector(".ghc-sub");
     tilesEl.textContent = "";
