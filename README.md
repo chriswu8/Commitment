@@ -4,8 +4,7 @@ Commitment keeps you coding every day. It shows your GitHub contributions in a s
 
 - **Today:** your commits and contributions for today.
 - **Past week:** the last 7 days as colored tiles.
-- **Past year (rolling):** the last 370 days, like your GitHub profile heatmap.
-- **Calendar year:** January 1 through today, for the current calendar year.
+- **Year:** your yearly heatmap, like your GitHub profile. Use the two tabs inside it to switch between the **Rolling year** (the last 12 months) and the **Calendar year** (January 1 through today).
 
 Tile colors show how busy each day was, relative to the busiest day in the view you're looking at.
 
