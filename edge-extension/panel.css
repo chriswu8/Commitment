@@ -27,8 +27,14 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  line-height: 1;
   color: #8b949e;
   font: 600 12px "Segoe UI", system-ui, sans-serif;
+}
+.ghc-streak svg {
+  display: block;
+  flex: none;
+  vertical-align: middle;
 }
 .ghc-streak-n {
   color: #e6edf3;
