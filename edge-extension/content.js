@@ -78,8 +78,9 @@
     tiles.textContent = "";
     tiles.className = "ghc-tiles";
 
-    // One scale for every view, so the same day always gets the same color.
-    const colorFor = makeScale(d.days);
+    // Week view is relative to the busiest day of that week; year view to the busiest day of the year.
+    const colorForWeek = makeScale(d.last7);
+    const colorForYear = makeScale(d.days);
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
@@ -88,12 +89,12 @@
       big.textContent = `${d.weekTotal} contributions`;
       sub.textContent = "Last 7 days";
       tiles.classList.add("ghc-week");
-      d.last7.forEach((day) => tiles.appendChild(tile(day, colorFor)));
+      d.last7.forEach((day) => tiles.appendChild(tile(day, colorForWeek)));
     } else {
       big.textContent = `${d.yearTotal} contributions`;
       sub.textContent = "Past year";
       tiles.classList.add("ghc-year");
-      d.days.forEach((day) => tiles.appendChild(tile(day, colorFor)));
+      d.days.forEach((day) => tiles.appendChild(tile(day, colorForYear)));
     }
     panel.querySelector(".ghc-foot").textContent = `Updated ${new Date(d.updated).toLocaleTimeString()}`;
   }
