@@ -307,7 +307,9 @@
         }
       );
     }
-    panel.querySelector(".ghc-foot").textContent = `Updated ${new Date(d.updated).toLocaleTimeString()}`;
+    // Hour and minute only, in the viewer's own locale and system time zone.
+    const time = new Date(d.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    panel.querySelector(".ghc-foot").textContent = `Updated ${time}`;
   }
 
   async function refresh() {
