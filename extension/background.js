@@ -110,17 +110,42 @@ async function loadYear(year) {
   return yearDays(token, user, year);
 }
 
+// Today's contributions so far.
+function loadToday(token, user, now) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return gql(token, { login: user, from: start.toISOString(), to: now.toISOString() });
+}
+
+// Changes whenever today's numbers do, or when a new day starts.
+function todayMark(coll, now) {
+  return `${localDay(now)}:${coll.totalCommitContributions}:${coll.contributionCalendar.totalContributions}`;
+}
+
+// Small, frequent check that tells open panels when to reload. Panels in several windows share
+// one request, which keeps well within GitHub's 5,000 requests an hour.
+const CHECK_SHARE_MS = 4000;
+let lastCheck = { at: 0, result: null };
+
+function checkToday() {
+  if (Date.now() - lastCheck.at > CHECK_SHARE_MS) {
+    const now = new Date();
+    const result = credentials()
+      .then(({ token, user }) => loadToday(token, user, now))
+      .then((coll) => ({ mark: todayMark(coll, now), updated: now.getTime() }));
+    lastCheck = { at: now.getTime(), result };
+  }
+  return lastCheck.result;
+}
+
 async function loadStats() {
   const { token, user } = await credentials();
 
   const now = new Date();
   const yearAgo = new Date(now.getTime() - 370 * 864e5);
-  const startOfToday = new Date(now);
-  startOfToday.setHours(0, 0, 0, 0);
 
   const [calendarColl, todayColl, history] = await Promise.all([
     gql(token, { login: user, from: yearAgo.toISOString(), to: now.toISOString() }),
-    gql(token, { login: user, from: startOfToday.toISOString(), to: now.toISOString() }),
+    loadToday(token, user, now),
     getHistory(token, user),
   ]);
 
@@ -141,6 +166,7 @@ async function loadStats() {
     yearTotal: calendarColl.contributionCalendar.totalContributions,
     longestStreak: history.value,
     created: history.created,
+    mark: todayMark(todayColl, now),
     updated: Date.now(),
   };
 }
@@ -177,8 +203,8 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg && (msg.type === "stats" || msg.type === "year")) {
-    (msg.type === "stats" ? loadStats() : loadYear(msg.year))
+  if (msg && (msg.type === "stats" || msg.type === "check" || msg.type === "year")) {
+    (msg.type === "stats" ? loadStats() : msg.type === "check" ? checkToday() : loadYear(msg.year))
       .then((data) => sendResponse({ ok: true, data }))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true; // keep the channel open for the async response

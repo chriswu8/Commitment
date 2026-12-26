@@ -70,7 +70,7 @@ How to read the panel:
 - **White outline:** a day that hasn't happened yet.
 - **Contributions:** commits, pull requests, issues and code reviews, as counted on your GitHub profile.
 
-Point at a tile to see its date and count. The numbers refresh every 15 minutes, and the longest streak every 6 hours.
+Point at a tile to see its date and count. While the panel is open, it checks for new contributions every 5 seconds and updates by itself. A new commit can take a little longer to appear, because GitHub has to count it first. The longest streak refreshes every 6 hours.
 
 ## Daily email reminder (optional)
 

@@ -19,7 +19,14 @@
   let pickerEl = null;
   let tilesEl = null;
   let weekdayRow = null;
+  // While the panel is visible, look for new contributions this often.
+  const CHECK_MS = 5000;
+  const CHECK_RETRY_MS = 60 * 1000; // wait longer after a failed check
+
   let timer = null;
+  let checkTimer = null;
+  let checking = false;
+  let nextCheckAt = 0;
   let lastData = null;
   let range = "today"; // "today" | "week" | "month" | "year"
   let weekMode = "this"; // "this" | "last7"
@@ -581,14 +588,40 @@
         }
       );
     }
-    // Hour and minute only, in the viewer's own locale and system time zone.
-    const time = new Date(d.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    showUpdated(d.updated);
+  }
+
+  // Hour and minute only, in the viewer's own locale and system time zone.
+  function showUpdated(when) {
+    const time = new Date(when).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     panel.querySelector(".ghc-foot").textContent = `Updated ${time}`;
   }
 
-  async function refresh() {
+  // Reloads the panel only if today's numbers changed. Skipped while the tab is hidden or the
+  // month picker is open, so it never closes the picker.
+  async function check() {
+    if (checking || document.hidden || pickerYear !== null || Date.now() < nextCheckAt) return;
+    checking = true;
+    try {
+      const res = await chrome.runtime.sendMessage({ type: "check" });
+      if (!res || !res.ok) {
+        nextCheckAt = Date.now() + CHECK_RETRY_MS;
+      } else if (!lastData || res.data.mark !== lastData.mark) {
+        await refresh(true);
+      } else {
+        lastData.updated = res.data.updated;
+        showUpdated(res.data.updated);
+      }
+    } catch {
+      clearInterval(checkTimer); // the extension was reloaded, so this script can't reach it anymore
+    } finally {
+      checking = false;
+    }
+  }
+
+  async function refresh(quiet = false) {
     if (!panel) return;
-    panel.querySelector(".ghc-foot").textContent = "Updating…";
+    if (!quiet) panel.querySelector(".ghc-foot").textContent = "Updating…";
     let res;
     try {
       res = await chrome.runtime.sendMessage({ type: "stats" });
@@ -607,13 +640,17 @@
     panel.style.display = "block";
     refresh();
     clearInterval(timer);
-    timer = setInterval(refresh, 15 * 60 * 1000);
+    timer = setInterval(refresh, 15 * 60 * 1000, true);
+    clearInterval(checkTimer);
+    nextCheckAt = 0;
+    checkTimer = setInterval(check, CHECK_MS);
   }
 
   function hide() {
     if (panel) panel.style.display = "none";
     clearInterval(timer);
-    timer = null;
+    clearInterval(checkTimer);
+    timer = checkTimer = null;
   }
 
   chrome.storage.local.get(["enabled", "panelRange", "weekMode", "monthMode", "yearMode", "yearExpanded"], (v) => {
@@ -623,6 +660,11 @@
     if (v.yearMode) yearMode = v.yearMode;
     yearExpanded = !!v.yearExpanded;
     if (v.enabled || IN_POPUP) show();
+  });
+
+  // Catch up right away when the user comes back to the tab.
+  document.addEventListener("visibilitychange", () => {
+    if (checkTimer) check();
   });
 
   // The popup is open or closed; it doesn't follow the on/off setting for web pages.
