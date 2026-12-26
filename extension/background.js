@@ -2,11 +2,15 @@ importScripts("reminder.js");
 
 const GRAPHQL_URL = "https://api.github.com/graphql";
 const QUERY = `
-query($login: String!, $from: DateTime!, $to: DateTime!) {
+query($login: String!, $from: DateTime!, $to: DateTime!, $byRepo: Boolean = false) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       restrictedContributionsCount
+      commitContributionsByRepository(maxRepositories: 100) @include(if: $byRepo) {
+        repository { isPrivate }
+        contributions { totalCount }
+      }
       contributionCalendar {
         totalContributions
         weeks { contributionDays { date contributionCount color } }
@@ -114,7 +118,7 @@ async function loadYear(year) {
 // Today's contributions so far.
 function loadToday(token, user, now) {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return gql(token, { login: user, from: start.toISOString(), to: now.toISOString() });
+  return gql(token, { login: user, from: start.toISOString(), to: now.toISOString(), byRepo: true });
 }
 
 // Commits including private work. Without the repo scope GitHub gives private contributions only as
@@ -123,9 +127,17 @@ function commitCount(coll) {
   return coll.totalCommitContributions + coll.restrictedContributionsCount;
 }
 
+// The private part of commitCount: what GitHub hides from the token, plus commits in private
+// repositories the token can see.
+function privateCount(coll) {
+  return coll.commitContributionsByRepository
+    .filter((r) => r.repository.isPrivate)
+    .reduce((sum, r) => sum + r.contributions.totalCount, coll.restrictedContributionsCount);
+}
+
 // Changes whenever today's numbers do, or when a new day starts.
 function todayMark(coll, now) {
-  return `${localDay(now)}:${commitCount(coll)}:${coll.contributionCalendar.totalContributions}`;
+  return `${localDay(now)}:${commitCount(coll)}:${privateCount(coll)}:${coll.contributionCalendar.totalContributions}`;
 }
 
 // Small, frequent check that tells open panels when to reload. Panels in several windows share
@@ -166,6 +178,7 @@ async function loadStats() {
 
   return {
     todayCommits: commitCount(todayColl),
+    todayPrivate: privateCount(todayColl),
     todayTotal: today ? today.contributionCount : 0,
     weekTotal,
     last7,

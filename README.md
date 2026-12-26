@@ -58,7 +58,7 @@ Use the dropdown at the top of the panel to change the view:
 
 | View | What it shows |
 | --- | --- |
-| **Today** | Today's commits and contributions, how they compare with yesterday, your 30-day average and your longest streak ever |
+| **Today** | Today's commits, split into public and private, how today's contributions compare with yesterday, your 30-day average and your longest streak ever |
 | **Week** | This week, or the last 7 days |
 | **Month** | This month, or the last 30 days. Use **‹ ›** to move between months, or the calendar icon to jump to any month since you joined GitHub |
 | **Year** | The last 12 months, or the calendar year. Click **Expand** for bigger tiles with month and weekday labels |

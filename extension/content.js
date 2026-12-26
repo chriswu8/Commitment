@@ -477,7 +477,7 @@
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
-      sub.textContent = `${d.todayTotal} contributions today`;
+      sub.textContent = `Public: ${d.todayCommits - d.todayPrivate} · Private: ${d.todayPrivate}`;
       stats.textContent = "";
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
