@@ -14,6 +14,7 @@
 
   let panel = null;
   let tabsEl = null;
+  let expandBtn = null;
   let tilesEl = null;
   let weekdayRow = null;
   let timer = null;
@@ -22,6 +23,7 @@
   let weekMode = "this"; // "this" | "last7"
   let monthMode = "this"; // "this" | "last30"
   let yearMode = "rolling"; // "rolling" | "calendar"
+  let yearExpanded = false; // year views only: wide panel with bigger, labeled tiles
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -166,6 +168,42 @@
     });
   }
 
+  // Rolling year, padded at the start so every row is one weekday (Sunday first, like GitHub's grid).
+  function rollingYearEntries(days) {
+    const entries = days.map((d) => ({ date: d.date, count: d.contributionCount }));
+    if (!entries.length) return entries;
+    const lead = DAY_NAMES.indexOf(dayNameOf(entries[0].date));
+    return [...Array.from({ length: lead }, () => ({ date: null, count: null })), ...entries];
+  }
+
+  // Year grid: one column per week. The expanded version adds month and weekday labels.
+  function drawYear(entries) {
+    drawTiles(entries, yearExpanded ? "ghc-year ghc-expanded" : "ghc-year");
+    // At least 53 columns, so tiles stay small early in a calendar year.
+    const columns = `repeat(${Math.max(53, Math.ceil(entries.length / 7))}, minmax(0, 1fr))`;
+    tilesEl.style.gridTemplateColumns = yearExpanded ? `26px ${columns}` : columns;
+    if (!yearExpanded) return;
+
+    // Row 1 and column 1 hold the labels, so tiles start at row 2, column 2.
+    [...tilesEl.children].forEach((t, i) => {
+      t.style.gridRow = (i % 7) + 2;
+      t.style.gridColumn = Math.floor(i / 7) + 2;
+    });
+    const addLabel = (text, row, column) => {
+      const n = el("span", "ghc-yl", text);
+      n.style.gridRow = row;
+      n.style.gridColumn = column;
+      tilesEl.appendChild(n);
+    };
+    [1, 3, 5].forEach((d) => addLabel(DAY_NAMES[d], d + 2, 1));
+    // Label the column holding the 1st of each month.
+    entries.forEach((e, i) => {
+      if (e.date && e.date.endsWith("-01")) {
+        addLabel(MONTH_NAMES[Number(e.date.slice(5, 7)) - 1].slice(0, 3), 1, Math.floor(i / 7) + 2);
+      }
+    });
+  }
+
   // Weekday headers (Mon..Sun or Sun..Sat, following WEEK_START_DAY).
   // labels: array of short day names to show, or null to hide the row.
   function setWeekdayRow(labels) {
@@ -267,9 +305,19 @@
     const stats = el("div", "ghc-stats");
     stats.hidden = true;
     panel.appendChild(stats);
+    const tabRow = el("div", "ghc-tabrow");
     tabsEl = el("div", "ghc-tabs");
     tabsEl.hidden = true;
-    panel.appendChild(tabsEl);
+    tabRow.appendChild(tabsEl);
+    expandBtn = el("button", "ghc-expand");
+    expandBtn.hidden = true;
+    expandBtn.addEventListener("click", () => {
+      yearExpanded = !yearExpanded;
+      chrome.storage.local.set({ yearExpanded });
+      render(lastData);
+    });
+    tabRow.appendChild(expandBtn);
+    panel.appendChild(tabRow);
     weekdayRow = el("div", "ghc-weekdays");
     weekdayRow.hidden = true;
     panel.appendChild(weekdayRow);
@@ -285,11 +333,20 @@
     panel.querySelector(".ghc-streak-n").textContent = streakValue;
     // Widen the panel for long streaks (4+ digits) so the header doesn't get cramped.
     const extraDigits = Math.max(0, streakValue.length - 3);
-    panel.style.width = `${Math.min(344, 280 + extraDigits * 14)}px`;
+    const expanded = range === "year" && yearExpanded;
+    if (expanded) {
+      // Browsers cap popups at 800px wide.
+      panel.style.width = IN_POPUP ? "780px" : "min(860px, calc(100vw - 40px))";
+    } else {
+      panel.style.width = `${Math.min(344, 280 + extraDigits * 14)}px`;
+    }
+    expandBtn.hidden = range !== "year";
+    expandBtn.textContent = expanded ? "Collapse" : "Expand";
     const big = panel.querySelector(".ghc-big");
     const sub = panel.querySelector(".ghc-sub");
     tilesEl.textContent = "";
     tilesEl.className = "ghc-tiles";
+    tilesEl.style.gridTemplateColumns = "";
 
     setWeekdayRow(null); // each view below sets labels only where they line up with weekdays
 
@@ -367,7 +424,7 @@
     } else if (yearMode === "rolling") {
       big.textContent = `${d.yearTotal} contributions`;
       sub.textContent = "Rolling year (last 12 months)";
-      drawTiles(d.days.map((x) => ({ date: x.date, count: x.contributionCount })), "ghc-year");
+      drawYear(rollingYearEntries(d.days));
       setTabs(
         [["rolling", "Rolling year"], ["calendar", `Calendar ${new Date().getFullYear()}`]],
         yearMode,
@@ -382,7 +439,7 @@
       const entries = calendarYearEntries(d.days, year);
       big.textContent = `${sumCounts(entries)} contributions`;
       sub.textContent = `Calendar ${year} (Jan 1 to today)`;
-      drawTiles(entries, "ghc-year");
+      drawYear(entries);
       setTabs(
         [["rolling", "Rolling year"], ["calendar", `Calendar ${year}`]],
         yearMode,
@@ -428,11 +485,12 @@
     timer = null;
   }
 
-  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "monthMode", "yearMode"], (v) => {
+  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "monthMode", "yearMode", "yearExpanded"], (v) => {
     if (v.panelRange) range = v.panelRange;
     if (v.weekMode) weekMode = v.weekMode;
     if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
+    yearExpanded = !!v.yearExpanded;
     if (v.enabled || IN_POPUP) show();
   });
 
