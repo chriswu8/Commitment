@@ -125,9 +125,31 @@ async function loadStats() {
   };
 }
 
-chrome.action.onClicked.addListener(async () => {
-  const { enabled } = await chrome.storage.local.get("enabled");
-  await chrome.storage.local.set({ enabled: !enabled });
+// Toggle based on what the clicked tab actually shows. Tabs opened before the extension was
+// installed or reloaded have no live content script, so inject it there and show the panel.
+chrome.action.onClicked.addListener(async (tab) => {
+  let state = null;
+  try {
+    state = await chrome.tabs.sendMessage(tab.id, { type: "panel-state" });
+  } catch {
+    // No live content script in this tab.
+  }
+  if (state) {
+    await chrome.storage.local.set({ enabled: !state.visible });
+    return;
+  }
+  try {
+    await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ["panel.css"] });
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+    await chrome.storage.local.set({ enabled: true });
+  } catch {
+    // New tab pages, browser settings and extension stores don't allow extensions to add panels.
+    await chrome.action.setBadgeText({ tabId: tab.id, text: "!" });
+    await chrome.action.setTitle({
+      tabId: tab.id,
+      title: "The browser doesn't allow the panel on this page. Open a regular website and try again.",
+    });
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

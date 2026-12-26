@@ -206,6 +206,8 @@
 
   function build() {
     if (panel) return;
+    // Clear a dead panel left behind by a previous version of the extension.
+    document.querySelectorAll(".ghc-panel").forEach((n) => n.remove());
     panel = el("div", "ghc-panel");
 
     const head = el("div", "ghc-head");
@@ -426,6 +428,13 @@
     if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
     if (v.enabled) show();
+  });
+
+  // Lets the toolbar click know this tab has a live script, and whether its panel is showing.
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg && msg.type === "panel-state") {
+      sendResponse({ visible: !!panel && panel.style.display !== "none" });
+    }
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {

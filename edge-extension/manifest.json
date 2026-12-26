@@ -3,7 +3,7 @@
   "name": "Commitment",
   "version": "1.0.0",
   "description": "Toggle a panel showing today's GitHub commits and the past week's contribution tiles.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["https://api.github.com/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [

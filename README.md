@@ -70,7 +70,7 @@ The steps are almost the same in both browsers.
 ### Enter your username and token
 
 1. On the Commitment card, click **Details**, then **Extension options**.
-   - If you don't see that link, click the Commitment icon in the toolbar and choose **Settings**.
+   - If you don't see that link, right-click the Commitment icon in the toolbar and choose **Options** (Chrome) or **Extension options** (Edge).
 2. Enter your GitHub **username** and paste your **token**.
 3. Click **Save**.
 
@@ -78,11 +78,10 @@ Your settings are stored only in this browser profile. The extension sends them 
 
 ### Turn the panel on
 
-1. Click the Commitment icon in the toolbar.
-2. Switch on the toggle.
-3. Open any web page. The panel appears in the top-right corner.
+1. Open any website.
+2. Click the Commitment icon in the toolbar. The panel appears in the top-right corner.
 
-Use the dropdown in the panel to switch between views. Switch the toggle off to hide the panel everywhere.
+Use the dropdown in the panel to switch between views. Click the icon again to hide the panel everywhere.
 
 After changing any file in the extension folder, click the reload arrow on the Commitment card on the extensions page, then refresh your web pages.
 
@@ -120,7 +119,7 @@ After changing any file in the extension folder, click the reload arrow on the C
 
 - **The panel says "Add your GitHub username and token":** open the extension's Settings (Step 3) and save both values.
 - **The panel says GitHub returned an error:** check the token is correct and hasn't expired.
-- **The panel doesn't appear on a page:** refresh the page after switching the toggle on.
+- **The panel doesn't appear on a page:** click the Commitment icon. If the icon shows a **!**, the browser doesn't allow extensions to add panels to that page. This includes the new tab page (even though it looks like Google), browser settings and the extension stores.
 - **No extension icon:** make sure the extension is turned on in the extensions page.
 - **The reminder doesn't send:** run `python reminder.py --force` to test. Check that `resend_api_key` is set and that `notify_email` matches the address you signed up to Resend with.
 
