@@ -15,6 +15,8 @@
   let panel = null;
   let tabsEl = null;
   let expandBtn = null;
+  let monthNav = null;
+  let pickerEl = null;
   let tilesEl = null;
   let weekdayRow = null;
   let timer = null;
@@ -22,6 +24,9 @@
   let range = "today"; // "today" | "week" | "month" | "year"
   let weekMode = "this"; // "this" | "last7"
   let monthMode = "this"; // "this" | "last30"
+  let pickerYear = null; // year shown in the open month picker, or null when it's closed
+  const olderYears = new Map(); // year -> its days, "loading", or { error }
+  let monthsBack = 0; // which month the month view shows: 0 is the current one
   let yearMode = "rolling"; // "rolling" | "calendar"
   let yearExpanded = false; // year views only: wide panel with bigger, labeled tiles
 
@@ -68,11 +73,88 @@
       .map((d) => ({ date: d.date, count: d.contributionCount }));
   }
 
-  function monthEntries(days) {
+  // First day of the month that is `back` months before the current one.
+  function monthStart(back) {
     const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const today = ymd(now);
+    return new Date(now.getFullYear(), now.getMonth() - back, 1);
+  }
+
+  // How many months before the current one a given month is (month is 0-11).
+  function monthsBackTo(year, month) {
+    const now = new Date();
+    return (now.getFullYear() - year) * 12 + now.getMonth() - month;
+  }
+
+  // Months from the account's creation up to the current one can be shown.
+  function canShowMonth(d, back) {
+    const created = new Date(d.created);
+    return back >= 0 && back <= monthsBackTo(created.getFullYear(), created.getMonth());
+  }
+
+  // Days covering a month: the regular data for about the last year, otherwise that calendar year,
+  // fetched the first time it's needed. Returns an array, "loading", or { error }.
+  function daysForMonth(d, back) {
+    const first = monthStart(back);
+    if (!d.days.length || ymd(first) >= d.days[0].date) return d.days;
+    const year = first.getFullYear();
+    const hit = olderYears.get(year);
+    if (hit) {
+      if (hit.error) olderYears.delete(year); // shown once; opening the month again retries
+      return hit;
+    }
+    olderYears.set(year, "loading");
+    chrome.runtime
+      .sendMessage({ type: "year", year })
+      .catch(() => ({ ok: false, error: "Extension was reloaded; refresh this page." }))
+      .then((res) => {
+        olderYears.set(year, res && res.ok ? res.data : { error: (res && res.error) || "No response" });
+        if (range === "month") render(lastData);
+      });
+    return "loading";
+  }
+
+  function goToMonth(back) {
+    monthsBack = back;
+    pickerYear = null;
+    render(lastData);
+  }
+
+  // Month picker: a year dropdown and the 12 months, shown in place of the tiles.
+  function drawPicker(d) {
+    pickerEl.textContent = "";
+    pickerEl.hidden = pickerYear === null;
+    if (pickerEl.hidden) return;
+    const years = el("select", "ghc-range");
+    years.setAttribute("aria-label", "Year");
+    for (let y = new Date().getFullYear(); y >= new Date(d.created).getFullYear(); y--) {
+      const o = el("option", null, String(y));
+      o.value = y;
+      years.appendChild(o);
+    }
+    years.value = pickerYear;
+    years.addEventListener("change", () => {
+      pickerYear = Number(years.value);
+      drawPicker(d);
+      pickerEl.querySelector("select").focus();
+    });
+    pickerEl.appendChild(years);
+    const grid = el("div", "ghc-months");
+    MONTH_NAMES.forEach((name, m) => {
+      const back = monthsBackTo(pickerYear, m);
+      const b = el("button", "ghc-month", name.slice(0, 3));
+      b.disabled = !canShowMonth(d, back);
+      if (back === monthsBack) b.classList.add("on");
+      b.addEventListener("click", () => goToMonth(back));
+      grid.appendChild(b);
+    });
+    pickerEl.appendChild(grid);
+  }
+
+  function monthEntries(days, back) {
+    const first = monthStart(back);
+    const y = first.getFullYear();
+    const m = first.getMonth();
+    const today = ymd(new Date());
     const map = byDate(days);
     const lead = (new Date(y, m, 1).getDay() - WEEK_START_DAY + 7) % 7;
     const count = new Date(y, m + 1, 0).getDate();
@@ -288,6 +370,8 @@
     select.value = range;
     select.addEventListener("change", () => {
       range = select.value;
+      monthsBack = 0;
+      pickerYear = null;
       chrome.storage.local.set({ panelRange: range });
       if (lastData) render(lastData);
     });
@@ -320,7 +404,32 @@
       render(lastData);
     });
     tabRow.appendChild(expandBtn);
+    monthNav = el("div", "ghc-monthnav");
+    monthNav.hidden = true;
+    [["‹", "Previous month", 1], ["›", "Next month", -1]].forEach(([text, label, step]) => {
+      const b = el("button", "ghc-nav", text);
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      b.addEventListener("click", () => goToMonth(monthsBack + step));
+      monthNav.appendChild(b);
+    });
+    const pick = el("button", "ghc-nav ghc-pick");
+    pick.title = "Choose a month";
+    pick.setAttribute("aria-label", "Choose a month");
+    pick.innerHTML =
+      '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto">' +
+      '<rect x="1.75" y="2.75" width="12.5" height="11.5" rx="2"/><path d="M1.75 6.5h12.5M5 1v3M11 1v3"/></svg>';
+    pick.addEventListener("click", () => {
+      pickerYear = pickerYear === null ? monthStart(monthsBack).getFullYear() : null;
+      render(lastData);
+    });
+    monthNav.appendChild(pick);
+    tabRow.appendChild(monthNav);
     panel.appendChild(tabRow);
+    pickerEl = el("div", "ghc-picker");
+    pickerEl.hidden = true;
+    panel.appendChild(pickerEl);
     weekdayRow = el("div", "ghc-weekdays");
     weekdayRow.hidden = true;
     panel.appendChild(weekdayRow);
@@ -331,6 +440,7 @@
   }
 
   function render(d) {
+    if (lastData && lastData.created !== d.created) olderYears.clear(); // different GitHub account
     lastData = d;
     const streakValue = String(currentStreak(d.days));
     panel.querySelector(".ghc-streak-n").textContent = streakValue;
@@ -343,6 +453,8 @@
     } else {
       panel.style.width = `${Math.min(344, 280 + extraDigits * 14)}px`;
     }
+    pickerEl.hidden = true;
+    monthNav.hidden = !(range === "month" && monthMode === "this");
     expandBtn.hidden = range !== "year";
     expandBtn.textContent = expanded ? "Collapse" : "Expand";
     const big = panel.querySelector(".ghc-big");
@@ -400,13 +512,27 @@
         }
       );
     } else if (range === "month") {
-      const now = new Date();
       if (monthMode === "this") {
-        const entries = monthEntries(d.days);
-        big.textContent = `${sumCounts(entries)} contributions`;
-        sub.textContent = `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (1st to today)`;
-        setWeekdayRow(weekdayLabels());
-        drawTiles(entries, "ghc-week", true);
+        const first = monthStart(monthsBack);
+        const [prev, next, pick] = monthNav.children;
+        prev.disabled = !canShowMonth(d, monthsBack + 1);
+        next.disabled = monthsBack === 0;
+        pick.setAttribute("aria-expanded", String(pickerYear !== null));
+        const name = `${MONTH_NAMES[first.getMonth()]} ${first.getFullYear()}`;
+        sub.textContent = monthsBack ? name : `${name} (1st to today)`;
+
+        const days = daysForMonth(d, monthsBack);
+        if (Array.isArray(days)) {
+          const entries = monthEntries(days, monthsBack);
+          big.textContent = `${sumCounts(entries)} contributions`;
+          if (pickerYear === null) {
+            setWeekdayRow(weekdayLabels());
+            drawTiles(entries, "ghc-week", true);
+          }
+        } else {
+          big.textContent = days === "loading" ? "Loading…" : `Couldn't load: ${days.error}`;
+        }
+        drawPicker(d);
       } else {
         const entries = last30Entries(d.days);
         big.textContent = `${sumCounts(entries)} contributions`;
@@ -417,9 +543,11 @@
       }
       setTabs(
         [["this", "This month"], ["last30", "Last 30 days"]],
-        monthMode,
+        monthsBack ? null : monthMode, // on an earlier month neither tab applies; "This month" returns
         (v) => {
           monthMode = v;
+          monthsBack = 0;
+          pickerYear = null;
           chrome.storage.local.set({ monthMode });
           render(lastData);
         }

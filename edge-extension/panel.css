@@ -112,6 +112,44 @@
 }
 .ghc-expand:hover { color: #e6edf3; }
 .ghc-expand[hidden] { display: none; }
+.ghc-monthnav { display: flex; gap: 3px; }
+.ghc-monthnav[hidden] { display: none; }
+.ghc-nav {
+  width: 24px;
+  height: 24px;
+  padding: 0 0 3px;
+  background: transparent;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font: 500 17px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ghc-nav:hover:enabled { background: #21262d; }
+.ghc-nav:disabled { opacity: 0.35; cursor: default; }
+.ghc-pick { padding: 0; }
+.ghc-pick[aria-expanded="true"] { background: #238636; }
+.ghc-picker { margin-bottom: 8px; }
+.ghc-picker[hidden] { display: none; }
+.ghc-months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.ghc-month {
+  height: 28px;
+  padding: 0;
+  background: #161b22;
+  color: #e6edf3;
+  border: none;
+  border-radius: 6px;
+  font: 500 12px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ghc-month:hover:enabled { background: #30363d; }
+.ghc-month:disabled { opacity: 0.3; cursor: default; }
+.ghc-month.on { background: #238636; color: #ffffff; }
 .ghc-tabs[hidden] { display: none; }
 .ghc-tab {
   background: transparent;

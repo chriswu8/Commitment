@@ -40,8 +40,23 @@ function localDay(d) {
   return new Date(d.getTime() - off).toISOString().slice(0, 10);
 }
 
+// Daily counts for one calendar year (UTC bounds, up to now for the current year).
+async function yearDays(token, login, year) {
+  const now = new Date();
+  const from = new Date(Date.UTC(year, 0, 1));
+  const to = new Date(Date.UTC(year, 11, 31, 23, 59, 59));
+  const end = to > now ? now : to;
+  const data = await gqlData(
+    token,
+    `query($login:String!,$from:DateTime!,$to:DateTime!){ user(login:$login){ contributionsCollection(from:$from,to:$to){ contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }`,
+    { login, from: from.toISOString(), to: end.toISOString() }
+  );
+  return data.user.contributionsCollection.contributionCalendar.weeks.flatMap((w) => w.contributionDays);
+}
+
 // Longest run of consecutive days with at least one contribution, over the account's whole history.
 // GitHub's calendar only covers one year per query, so we fetch year by year from account creation.
+// Returns that run and the account's creation time.
 async function longestStreakEver(token, login) {
   const meta = await gqlData(token, `query($login:String!){ user(login:$login){ createdAt } }`, { login });
   const created = new Date(meta.user.createdAt);
@@ -49,17 +64,7 @@ async function longestStreakEver(token, login) {
   const counts = new Map();
 
   for (let y = created.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
-    const from = new Date(Date.UTC(y, 0, 1));
-    const to = new Date(Date.UTC(y, 11, 31, 23, 59, 59));
-    const end = to > now ? now : to;
-    const data = await gqlData(
-      token,
-      `query($login:String!,$from:DateTime!,$to:DateTime!){ user(login:$login){ contributionsCollection(from:$from,to:$to){ contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }`,
-      { login, from: from.toISOString(), to: end.toISOString() }
-    );
-    for (const w of data.user.contributionsCollection.contributionCalendar.weeks) {
-      for (const day of w.contributionDays) counts.set(day.date, day.contributionCount);
-    }
+    for (const day of await yearDays(token, login, y)) counts.set(day.date, day.contributionCount);
   }
 
   const active = [...counts.entries()]
@@ -75,34 +80,46 @@ async function longestStreakEver(token, login) {
     if (run > best) best = run;
     prev = t;
   }
-  return best;
+  return { value: best, created: meta.user.createdAt };
 }
 
-async function getLongestStreak(token, login) {
+async function getHistory(token, login) {
   const { longestCache } = await chrome.storage.local.get("longestCache");
-  if (longestCache && longestCache.user === login && Date.now() - longestCache.at < LONGEST_CACHE_MS) {
-    return longestCache.value;
+  if (
+    longestCache?.created && longestCache.user === login && Date.now() - longestCache.at < LONGEST_CACHE_MS
+  ) {
+    return longestCache;
   }
-  const value = await longestStreakEver(token, login);
-  await chrome.storage.local.set({ longestCache: { user: login, value, at: Date.now() } });
-  return value;
+  const history = { user: login, ...(await longestStreakEver(token, login)), at: Date.now() };
+  await chrome.storage.local.set({ longestCache: history });
+  return history;
 }
 
-async function loadStats() {
+async function credentials() {
   const { token, user } = await chrome.storage.local.get(["token", "user"]);
   if (!token || !user) {
     throw new Error("Add your GitHub username and token in the extension Options.");
   }
+  return { token, user };
+}
+
+async function loadYear(year) {
+  const { token, user } = await credentials();
+  return yearDays(token, user, year);
+}
+
+async function loadStats() {
+  const { token, user } = await credentials();
 
   const now = new Date();
   const yearAgo = new Date(now.getTime() - 370 * 864e5);
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [calendarColl, todayColl, longestStreak] = await Promise.all([
+  const [calendarColl, todayColl, history] = await Promise.all([
     gql(token, { login: user, from: yearAgo.toISOString(), to: now.toISOString() }),
     gql(token, { login: user, from: startOfToday.toISOString(), to: now.toISOString() }),
-    getLongestStreak(token, user),
+    getHistory(token, user),
   ]);
 
   const days = calendarColl.contributionCalendar.weeks.flatMap((w) => w.contributionDays);
@@ -120,7 +137,8 @@ async function loadStats() {
     last7,
     days,
     yearTotal: calendarColl.contributionCalendar.totalContributions,
-    longestStreak,
+    longestStreak: history.value,
+    created: history.created,
     updated: Date.now(),
   };
 }
@@ -157,8 +175,8 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg && msg.type === "stats") {
-    loadStats()
+  if (msg && (msg.type === "stats" || msg.type === "year")) {
+    (msg.type === "stats" ? loadStats() : loadYear(msg.year))
       .then((data) => sendResponse({ ok: true, data }))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true; // keep the channel open for the async response

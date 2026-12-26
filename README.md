@@ -81,7 +81,7 @@ Your settings are stored only in this browser profile. The extension sends them 
 1. Open any website.
 2. Click the Commitment icon in the toolbar. The panel appears in the top-right corner.
 
-Use the dropdown in the panel to switch between views. In the Year view, click **Expand** for bigger tiles with month and weekday labels. Click the icon again to hide the panel everywhere.
+Use the dropdown in the panel to switch between views. In the Month view, use the **‹ ›** arrows to move between months, or click the calendar icon to jump to any month since your GitHub account was created. In the Year view, click **Expand** for bigger tiles with month and weekday labels. Click the icon again to hide the panel everywhere.
 
 After changing any file in the extension folder, click the reload arrow on the Commitment card on the extensions page, then refresh your web pages.
 
