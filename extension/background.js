@@ -1,3 +1,5 @@
+importScripts("reminder.js");
+
 const GRAPHQL_URL = "https://api.github.com/graphql";
 const QUERY = `
 query($login: String!, $from: DateTime!, $to: DateTime!) {
@@ -180,6 +182,19 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       .then((data) => sendResponse({ ok: true, data }))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true; // keep the channel open for the async response
+  }
+  if (msg && (msg.type === "reminderChanged" || msg.type === "testReminder")) {
+    const work =
+      msg.type === "reminderChanged"
+        ? checkReminder()
+        : sendReminderEmail({
+            key: msg.key,
+            to: msg.to,
+            subject: "Commitment test email",
+            text: "Your reminder emails are working. You'll only get one on days you haven't contributed yet.\n",
+          });
+    work.then(() => sendResponse({ ok: true })).catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
   }
   return false;
 });

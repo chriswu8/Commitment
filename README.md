@@ -1,6 +1,6 @@
 # Commitment
 
-Commitment is a browser extension for **Microsoft Edge and Google Chrome** that helps you code every day. It shows your GitHub contributions and current streak in a small panel on any web page. An optional script can also email you on days when you haven't contributed yet.
+Commitment is a browser extension for **Microsoft Edge and Google Chrome** that helps you code every day. It shows your GitHub contributions and current streak in a small panel on any web page. It can also email you on days when you haven't contributed yet, while there's still time to save your streak.
 
 ![The Commitment panel open on a web page, showing a month of contributions and a 47-day streak](docs/panel.png)
 
@@ -72,11 +72,25 @@ Point at a tile to see its date and count. The numbers refresh every 15 minutes,
 
 ## Daily email reminder (optional)
 
-`reminder.py` emails you if you have no contributions that day. It runs on your computer, separately from the extension, and needs [Python](https://www.python.org/downloads/) 3.10 or newer.
+Get an email if you haven't contributed yet that day. It comes at **8 PM** by default, which leaves you four hours to save your streak, or at any time you choose.
 
 1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
 2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
-3. In the project folder, copy `config.example.json` to `config.json` and fill it in:
+3. Open the extension's options, as in [step 3 of the install](#3-enter-your-details), and turn on **Email reminder**.
+4. Keep 8:00 PM, or select **Choose a time** and pick your own.
+5. Enter your email and the Resend key, then click **Send a test email**.
+6. When the test arrives, click **Save**.
+
+Your browser needs to be open at that time. If it's closed, the reminder is sent when you open it later that day. The Resend key is stored only in your browser and sent only to Resend.
+
+Resend delivers these emails only to the address you signed up with.
+
+<details>
+<summary>Get reminders even when your browser is closed</summary>
+
+`reminder.py` sends the same kind of reminder from your computer, without the browser. It needs [Python](https://www.python.org/downloads/) 3.10 or newer and a Resend key (steps 1 and 2 above). Turn off **Email reminder** in the extension if you use it, or you'll get two emails.
+
+1. In the project folder, copy `config.example.json` to `config.json` and fill it in:
    ```json
    {
      "user": "your-github-username",
@@ -87,16 +101,18 @@ Point at a tile to see its date and count. The numbers refresh every 15 minutes,
    }
    ```
    Keep this file private. Git ignores it, so it won't be uploaded.
-4. Send yourself a test email:
+2. Send yourself a test email:
    ```
    python reminder.py --force
    ```
-5. On Windows, schedule it for 9 PM every day. Run this in PowerShell with the real path to `reminder.py`:
+3. On Windows, schedule it for 8 PM every day. Run this in PowerShell with the real path to `reminder.py`:
    ```powershell
-   schtasks /Create /SC DAILY /TN "Commitment daily reminder" /TR "python \"C:\path\to\Commitment\reminder.py\"" /ST 21:00
+   schtasks /Create /SC DAILY /TN "Commitment daily reminder" /TR "python \"C:\path\to\Commitment\reminder.py\"" /ST 20:00
    ```
 
-With `onboarding@resend.dev` as the sender, Resend delivers only to the address you signed up with. To send to another address, verify your own domain in Resend.
+To send from your own address, verify your domain in Resend and change `from_email`.
+
+</details>
 
 ## Troubleshooting
 
@@ -104,4 +120,4 @@ With `onboarding@resend.dev` as the sender, Resend delivers only to the address 
 - **"GitHub returned HTTP 401":** your token is wrong or has expired. Create a new one and save it in the options.
 - **"Extension was reloaded; refresh this page":** refresh the page.
 - **You downloaded a newer version:** click the reload arrow on the Commitment card on the extensions page.
-- **The reminder doesn't arrive:** run `python reminder.py --force` and read the message it prints. Check that `notify_email` is the address you signed up to Resend with.
+- **The reminder doesn't arrive:** open the extension's options and click **Send a test email** to see what's wrong. Check your spam folder, and that the email is the one you signed up to Resend with.

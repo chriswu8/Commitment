@@ -1,25 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Commitment: Settings</title>
   <style>
-    body { max-width: 480px; margin: 32px auto; font: 14px "Segoe UI", system-ui, sans-serif; color: #1f2328; }
-    label { display: block; margin-top: 14px; font-weight: 600; }
-    input { width: 100%; box-sizing: border-box; padding: 6px; margin-top: 4px; font: inherit; }
-    button { margin-top: 18px; padding: 6px 14px; font: inherit; cursor: pointer; }
-    .hint { color: #656d76; font-size: 12px; margin-top: 4px; }
-    #status { margin-left: 10px; color: #1a7f37; }
+    * { box-sizing: border-box; }
+    body { max-width: 520px; margin: 32px auto; padding: 0 16px; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
+    h1 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0 0 18px; }
+    h1 img { width: 28px; height: 28px; }
+    section { background: #fff; border: 1px solid #d1d9e0; border-radius: 10px; padding: 18px 20px 20px; margin-bottom: 16px; }
+    h2 { font-size: 16px; margin: 0; }
+    label.field { display: block; margin-top: 14px; font-weight: 600; }
+    input:not([type=checkbox]):not([type=radio]) { width: 100%; padding: 7px 9px; margin-top: 4px; font: inherit; border: 1px solid #d1d9e0; border-radius: 6px; }
+    input[type=checkbox], input[type=radio] { accent-color: #1f883d; width: 16px; height: 16px; margin: 0; flex: none; }
+    input:focus-visible, button:focus-visible { outline: 2px solid #1f883d; outline-offset: 1px; }
+    .hint { color: #59636e; font-size: 12px; margin-top: 4px; }
+    .toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+    fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+    legend { padding: 0; font-weight: 600; }
+    .choice { display: flex; align-items: center; gap: 9px; min-height: 36px; cursor: pointer; }
+    .choice small { color: #59636e; font-size: 12px; }
+    #time { width: 130px; margin: 0; }
+    button { padding: 7px 16px; font: inherit; font-weight: 600; border: 1px solid #d1d9e0; border-radius: 6px; background: #f6f8fa; color: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    #save { background: #1f883d; border-color: #1f883d; color: #fff; }
+    #test { margin-top: 14px; }
+    .status { margin-left: 10px; color: #1a7f37; }
+    .status.error { color: #cf222e; }
+    #next { margin-top: 14px; padding: 8px 12px; background: #f6f8fa; border-radius: 6px; font-size: 13px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <h2>Settings</h2>
-  <label for="user">GitHub username</label>
-  <input id="user" autocomplete="off">
-  <label for="token">Personal access token</label>
-  <input id="token" type="password" autocomplete="off">
-  <div class="hint">Read-only token. Stored locally in this browser's extension storage; it is never sent anywhere except api.github.com.</div>
-  <button id="save">Save</button><span id="status"></span>
+  <h1><img src="icon48.png" alt="">Commitment settings</h1>
+
+  <section>
+    <h2>GitHub account</h2>
+    <label class="field" for="user">GitHub username</label>
+    <input id="user" autocomplete="off">
+    <label class="field" for="token">Personal access token</label>
+    <input id="token" type="password" autocomplete="off">
+    <div class="hint">Stored only in this browser and sent only to GitHub.</div>
+  </section>
+
+  <section>
+    <label class="toggle">
+      <span>
+        <h2>Email reminder</h2>
+        <span class="hint">Get an email if you haven't contributed yet that day.</span>
+      </span>
+      <input type="checkbox" id="reminderOn">
+    </label>
+    <div id="reminder" hidden>
+      <fieldset>
+        <legend>When to remind you</legend>
+        <label class="choice"><input type="radio" name="when" id="whenDefault" checked> 8:00 PM <small>Default. Leaves 4 hours to save your streak.</small></label>
+        <label class="choice"><input type="radio" name="when" id="whenCustom"> Choose a time <input type="time" id="time" value="20:00" aria-label="Reminder time"></label>
+      </fieldset>
+      <label class="field" for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="field" for="key">Resend API key</label>
+      <input id="key" type="password" autocomplete="off" placeholder="re_...">
+      <div class="hint">Resend is the free service that sends the email. <a href="https://resend.com/api-keys" target="_blank" rel="noopener">Create a key</a> using the same email address as above. The key is stored only in this browser and sent only to Resend.</div>
+      <button id="test">Send a test email</button><span id="testStatus" class="status" role="status"></span>
+      <div id="next" hidden></div>
+      <div class="hint">Your browser needs to be open at that time. If it's closed, the reminder is sent when you open it later that day.</div>
+    </div>
+  </section>
+
+  <button id="save">Save</button><span id="status" class="status" role="status"></span>
   <script src="options.js"></script>
 </body>
 </html>

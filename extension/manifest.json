@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Commitment",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Toggle a panel showing today's GitHub commits and the past week's contribution tiles.",
-  "permissions": ["storage", "activeTab", "scripting"],
-  "host_permissions": ["https://api.github.com/*"],
+  "permissions": ["storage", "activeTab", "scripting", "alarms"],
+  "host_permissions": ["https://api.github.com/*", "https://api.resend.com/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
