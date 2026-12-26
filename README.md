@@ -31,7 +31,7 @@ Treat the token like a password, and don't share it.
    ```
 2. Go to `edge://extensions` in Edge or `chrome://extensions` in Chrome.
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the `edge-extension` folder. The same folder works in both browsers.
+4. Click **Load unpacked** and select the `extension` folder. The same folder works in both browsers.
 5. Pin the Commitment icon to your toolbar so it's easy to reach.
 
 ### 3. Enter your details
