@@ -1,7 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const DEFAULT_TIME = "20:00";
 const DEFAULT_GOAL = 1;
-const MAX_GOAL = 999; // the slider covers 1 to 99; bigger goals use the number field
 
 function setStatus(node, text, isError = false) {
   node.textContent = text;
@@ -12,10 +11,10 @@ function chosenTime() {
   return $("whenCustom").checked ? $("time").value : DEFAULT_TIME;
 }
 
-// The goal in the number field, or 0 if it isn't a whole number from 1 to MAX_GOAL.
+// The goal in the number field, or 0 if it isn't a whole number of at least 1.
 function chosenGoal() {
   const goal = $("goal").valueAsNumber;
-  return Number.isInteger(goal) && goal >= 1 && goal <= MAX_GOAL ? goal : 0;
+  return Number.isInteger(goal) && goal >= 1 ? goal : 0;
 }
 
 // Keeps the slider, buttons and explanation in step with the number field, which holds the goal.
@@ -23,14 +22,13 @@ function chosenGoal() {
 function showGoal() {
   const goal = chosenGoal();
   const slider = $("goalSlider");
-  const commits = `${goal} ${goal === 1 ? "commit" : "commits"}`;
+  const commits = `${goal.toLocaleString()} ${goal === 1 ? "commit" : "commits"}`;
   if (goal) {
     slider.value = goal;
     slider.style.setProperty("--fill", (slider.value - slider.min) / (slider.max - slider.min));
     slider.setAttribute("aria-valuetext", commits);
   }
   $("goalDown").setAttribute("aria-disabled", goal === 1);
-  $("goalUp").setAttribute("aria-disabled", goal === MAX_GOAL);
   $("goal").setAttribute("aria-invalid", !goal);
   $("goalHint").classList.toggle("error", !goal);
   const time = chosenTime();
@@ -38,7 +36,7 @@ function showGoal() {
     ? `at ${timeOn(new Date(), time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
     : "at your chosen time";
   $("goalHint").textContent = !goal
-    ? `Enter a whole number from 1 to ${MAX_GOAL}.`
+    ? "Enter a whole number, 1 or higher."
     : goal === 1
       ? `You'll get an email ${at} if you have no commits that day.`
       : `You'll get an email ${at} if you have fewer than ${commits}.`;
@@ -46,7 +44,7 @@ function showGoal() {
 
 function stepGoal(change) {
   const goal = chosenGoal() || Number($("goalSlider").value);
-  $("goal").value = Math.min(MAX_GOAL, Math.max(1, goal + change));
+  $("goal").value = Math.max(1, goal + change);
   showGoal();
 }
 
@@ -61,7 +59,7 @@ function dayKey(d) {
 
 // What's wrong with the reminder fields, or "" if they're fine.
 function reminderProblem() {
-  if (!chosenGoal()) return `Enter a commit goal from 1 to ${MAX_GOAL}.`;
+  if (!chosenGoal()) return "Enter a commit goal of 1 or higher.";
   if (!$("email").value.trim() || !$("email").checkValidity()) return "Enter a valid email address.";
   if (!$("key").value.trim().startsWith("re_")) return "Enter your Resend API key. It starts with re_.";
   if (!chosenTime()) return "Choose a time.";
