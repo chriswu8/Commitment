@@ -1,6 +1,8 @@
 # Commitment
 
-Commitment is a browser extension for **Microsoft Edge and Google Chrome** that helps you code every day. It shows your GitHub contributions and current streak in a small panel on any web page. It can also email you on days when you haven't contributed yet, while there's still time to save your streak.
+See your GitHub contributions and streak in a click, without visiting your GitHub profile.
+
+Commitment is a browser extension for **Microsoft Edge and Google Chrome**. It opens a small panel on the page you're already on, so checking your progress takes a moment. It can also email you on days when you haven't contributed yet, while there's still time to save your streak.
 
 ![The Commitment panel open on a web page, showing a month of contributions and a 47-day streak](docs/panel.png)
 
