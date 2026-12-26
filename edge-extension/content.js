@@ -122,12 +122,10 @@
     const map = byDate(days);
     const lead = new Date(year, 0, 1).getDay(); // Sunday-first, like GitHub's grid
     const out = Array.from({ length: lead }, () => ({ date: null, count: null }));
-    const jan1 = new Date(year, 0, 1);
-    const now = new Date();
-    for (let d = new Date(jan1); d <= now; d.setDate(d.getDate() + 1)) {
+    for (let d = new Date(year, 0, 1); d.getFullYear() === year; d.setDate(d.getDate() + 1)) {
       const date = ymd(d);
       const hit = map.get(date);
-      out.push({ date, count: hit ? hit.contributionCount : 0 });
+      out.push({ date, count: date > today ? null : hit ? hit.contributionCount : 0 });
     }
     return out;
   }
@@ -156,8 +154,8 @@
       const t = el("div", "ghc-tile");
       if (e.count === null) {
         t.style.background = "transparent";
-        if (showNumbers && e.date) {
-          // A day that hasn't happened yet: outlined, with its date.
+        if (e.date) {
+          // A day that hasn't happened yet: outlined.
           t.classList.add("ghc-upcoming");
           t.title = `${e.date}: upcoming`;
         }

@@ -158,8 +158,10 @@
   background: #161b22;
   position: relative;
 }
-/* Days later this week or month. Inset, so outlined tiles stay the same size as the others. */
+/* Days later this week, month or year. Inset, so outlined tiles stay the same size as the others. */
 .ghc-upcoming { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+/* The compact year's tiles are about 3px, so a full-strength outline would look like a solid white dot. */
+.ghc-year:not(.ghc-expanded) .ghc-upcoming { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.45); }
 .ghc-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
