@@ -156,13 +156,18 @@
       const t = el("div", "ghc-tile");
       if (e.count === null) {
         t.style.background = "transparent";
+        if (showNumbers && e.date) {
+          // A day that hasn't happened yet: outlined, with its date.
+          t.classList.add("ghc-upcoming");
+          t.title = `${e.date}: upcoming`;
+        }
       } else {
         t.style.background = colorFor(e.count);
         t.title = e.date ? `${e.date}: ${e.count} contributions` : "";
-        if (showNumbers && e.date) {
-          // Day of the month, small and faint in the tile's corner.
-          t.appendChild(el("span", "ghc-daynum", String(parseInt(e.date.slice(8), 10))));
-        }
+      }
+      if (showNumbers && e.date) {
+        // Day of the month, small and faint in the tile's corner.
+        t.appendChild(el("span", "ghc-daynum", String(parseInt(e.date.slice(8), 10))));
       }
       tilesEl.appendChild(t);
     });
@@ -386,7 +391,7 @@
         // The last 7 days start on whatever weekday it was 6 days ago, so label each tile by its real day.
         setWeekdayRow(entries.map((e) => dayNameOf(e.date)));
       }
-      drawTiles(entries, "ghc-week");
+      drawTiles(entries, "ghc-week", weekMode === "this");
       setTabs(
         [["this", "This week"], ["last7", "Last 7 days"]],
         weekMode,
