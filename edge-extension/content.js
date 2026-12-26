@@ -9,6 +9,9 @@
   // Palette from empty to brightest.
   const PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
 
+  // True inside popup.html, which reuses this script; false on web pages.
+  const IN_POPUP = location.protocol === "chrome-extension:";
+
   let panel = null;
   let tabsEl = null;
   let tilesEl = null;
@@ -251,7 +254,10 @@
 
     const close = el("button", "ghc-x", "×");
     close.title = "Hide panel";
-    close.addEventListener("click", () => chrome.storage.local.set({ enabled: false }));
+    close.addEventListener("click", () => {
+      if (IN_POPUP) window.close();
+      else chrome.storage.local.set({ enabled: false });
+    });
     head.appendChild(close);
 
     panel.appendChild(head);
@@ -427,8 +433,11 @@
     if (v.weekMode) weekMode = v.weekMode;
     if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
-    if (v.enabled) show();
+    if (v.enabled || IN_POPUP) show();
   });
+
+  // The popup is open or closed; it doesn't follow the on/off setting for web pages.
+  if (IN_POPUP) return;
 
   // Lets the toolbar click know this tab has a live script, and whether its panel is showing.
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

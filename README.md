@@ -119,7 +119,7 @@ After changing any file in the extension folder, click the reload arrow on the C
 
 - **The panel says "Add your GitHub username and token":** open the extension's Settings (Step 3) and save both values.
 - **The panel says GitHub returned an error:** check the token is correct and hasn't expired.
-- **The panel doesn't appear on a page:** click the Commitment icon. If the icon shows a **!**, the browser doesn't allow extensions to add panels to that page. This includes the new tab page (even though it looks like Google), browser settings and the extension stores.
+- **The panel doesn't appear on a page:** click the Commitment icon. Browsers don't allow extensions to add panels to the new tab page (even though it can look like Google), browser settings or the extension stores. On those pages, the icon opens the same stats in a small window instead.
 - **No extension icon:** make sure the extension is turned on in the extensions page.
 - **The reminder doesn't send:** run `python reminder.py --force` to test. Check that `resend_api_key` is set and that `notify_email` matches the address you signed up to Resend with.
 

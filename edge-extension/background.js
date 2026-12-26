@@ -143,13 +143,17 @@ chrome.action.onClicked.addListener(async (tab) => {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
     await chrome.storage.local.set({ enabled: true });
   } catch {
-    // New tab pages, browser settings and extension stores don't allow extensions to add panels.
-    await chrome.action.setBadgeText({ tabId: tab.id, text: "!" });
-    await chrome.action.setTitle({
-      tabId: tab.id,
-      title: "The browser doesn't allow the panel on this page. Open a regular website and try again.",
-    });
+    // New tab pages, browser settings and extension stores don't allow extensions to add panels,
+    // so show the same panel in a popup under the icon. It stays set for this tab, so later
+    // clicks open and close it directly.
+    await chrome.action.setPopup({ tabId: tab.id, popup: "popup.html" });
+    await chrome.action.openPopup({ windowId: tab.windowId });
   }
+});
+
+// Once the tab goes to another page, try the normal panel again.
+chrome.tabs.onUpdated.addListener((tabId, change) => {
+  if (change.status === "loading") chrome.action.setPopup({ tabId, popup: "" });
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
