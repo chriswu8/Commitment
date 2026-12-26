@@ -8,7 +8,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!, $byRepo: Boolean = fals
       totalCommitContributions
       restrictedContributionsCount
       commitContributionsByRepository(maxRepositories: 100) @include(if: $byRepo) {
-        repository { isPrivate }
+        repository { nameWithOwner url isPrivate }
         contributions { totalCount }
       }
       contributionCalendar {
@@ -135,9 +135,16 @@ function privateCount(coll) {
     .reduce((sum, r) => sum + r.contributions.totalCount, coll.restrictedContributionsCount);
 }
 
-// Changes whenever today's numbers do, or when a new day starts.
+// "owner/repo", or just "repo" for the user's own repositories.
+function shortName(name, user) {
+  const own = `${user}/`.toLowerCase();
+  return name.toLowerCase().startsWith(own) ? name.slice(own.length) : name;
+}
+
+// Changes whenever today's numbers do, when a new day starts, or when the token gains or loses
+// access to private repositories.
 function todayMark(coll, now) {
-  return `${localDay(now)}:${commitCount(coll)}:${privateCount(coll)}:${coll.contributionCalendar.totalContributions}`;
+  return `${localDay(now)}:${commitCount(coll)}:${privateCount(coll)}:${coll.restrictedContributionsCount}:${coll.contributionCalendar.totalContributions}`;
 }
 
 // Small, frequent check that tells open panels when to reload. Panels in several windows share
@@ -179,6 +186,16 @@ async function loadStats() {
   return {
     todayCommits: commitCount(todayColl),
     todayPrivate: privateCount(todayColl),
+    // Private commits GitHub counts but won't name, because the token can't see private repositories.
+    todayHidden: todayColl.restrictedContributionsCount,
+    todayRepos: todayColl.commitContributionsByRepository
+      .map((r) => ({
+        name: shortName(r.repository.nameWithOwner, user),
+        url: r.repository.url,
+        isPrivate: r.repository.isPrivate,
+        count: r.contributions.totalCount,
+      }))
+      .sort((a, b) => b.count - a.count),
     todayTotal: today ? today.contributionCount : 0,
     weekTotal,
     last7,

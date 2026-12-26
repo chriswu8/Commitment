@@ -22,7 +22,7 @@ The extension uses a token to read your contributions.
 1. On GitHub, open [Settings > Developer settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens).
 2. Click **Generate new token**, then **Generate new token (classic)**.
 3. Give it a name such as `Commitment` and choose an expiration date.
-4. Under **Select scopes**, leave everything unchecked. Private contributions still count if **Private contributions** is turned on under **Contribution settings** on your GitHub profile. GitHub doesn't say what type they are, so the panel counts them all as commits. Tick **repo** only if you want them counted by type. That scope also allows changes to your repositories, so keep the token especially safe.
+4. Under **Select scopes**, leave everything unchecked. Private contributions still count if **Private contributions** is turned on under **Contribution settings** on your GitHub profile. GitHub doesn't say what type they are, so the panel counts them all as commits. Tick **repo** only if you want them counted by type and listed by name. That scope also allows changes to your repositories, so keep the token especially safe.
 5. Click **Generate token** and copy it right away. GitHub shows it only once.
 
 Treat the token like a password, and don't share it.
@@ -66,6 +66,7 @@ Use the dropdown at the top of the panel to change the view:
 How to read the panel:
 
 - **Flame:** your current streak, which is how many days in a row you've contributed.
+- **Public and Private:** in the Today view, click either one to list the repositories you committed to today, then click a repository to open it on GitHub. Private names appear only if your token has the **repo** scope.
 - **Tile color:** brighter green means a busier day, compared with the busiest day in that view.
 - **White outline:** a day that hasn't happened yet.
 - **Contributions:** commits, pull requests, issues and code reviews, as counted on your GitHub profile.

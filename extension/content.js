@@ -35,6 +35,7 @@
   const olderYears = new Map(); // year -> its days, "loading", or { error }
   let monthsBack = 0; // which month the month view shows: 0 is the current one
   let yearMode = "rolling"; // "rolling" | "calendar"
+  let repoList = null; // the open list of today's repositories: { host, dialog, isPrivate }, or null
   let yearExpanded = false; // year views only: wide panel with bigger, labeled tiles
 
   function el(tag, cls, text) {
@@ -340,7 +341,7 @@
   function build() {
     if (panel) return;
     // Clear a dead panel left behind by a previous version of the extension.
-    document.querySelectorAll(".ghc-panel").forEach((n) => n.remove());
+    document.querySelectorAll(".ghc-panel, .ghc-repolist").forEach((n) => n.remove());
     panel = el("div", "ghc-panel");
 
     const head = el("div", "ghc-head");
@@ -477,7 +478,12 @@
 
     if (range === "today") {
       big.textContent = `${d.todayCommits} commit${d.todayCommits === 1 ? "" : "s"} today`;
-      sub.textContent = `Public: ${d.todayCommits - d.todayPrivate} · Private: ${d.todayPrivate}`;
+      sub.textContent = "";
+      sub.append(
+        repoButton("Public", d.todayCommits - d.todayPrivate, false),
+        " · ",
+        repoButton("Private", d.todayPrivate, true)
+      );
       stats.textContent = "";
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
@@ -589,6 +595,118 @@
       );
     }
     showUpdated(d.updated);
+    if (repoList) fillRepoList();
+  }
+
+  function commitsText(n) {
+    return `${n} commit${n === 1 ? "" : "s"}`;
+  }
+
+  // "Public: 3" or "Private: 3" in the Today view. Opens the matching list of repositories.
+  function repoButton(label, count, isPrivate) {
+    const b = el("button", "ghc-repos", `${label}: ${count}`);
+    b.disabled = !count;
+    b.title = count ? `Show today's ${label.toLowerCase()} repositories` : "";
+    b.addEventListener("click", () => openRepoList(isPrivate));
+    return b;
+  }
+
+  const REPO_LIST_CSS = `
+    :host { all: initial; }
+    dialog { box-sizing: border-box; width: min(340px, calc(100vw - 24px)); max-height: min(420px, calc(100vh - 24px));
+      padding: 12px 14px 14px; overflow: auto; background: #0d1117; color: #e6edf3; border: 1px solid #30363d;
+      border-radius: 10px; box-shadow: 0 12px 36px rgba(0, 0, 0, .55); font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+      color-scheme: dark; }
+    dialog::backdrop { background: rgba(1, 4, 9, .55); }
+    header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    h2 { flex: 1; margin: 0; font-size: 14px; font-weight: 600; }
+    .x { padding: 0 2px; background: none; border: 0; color: #8b949e; font-size: 18px; line-height: 1; cursor: pointer; }
+    .x:hover { color: #e6edf3; }
+    a { color: inherit; text-decoration: none; }
+    .repo { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 10px; margin-top: 4px;
+      background: #161b22; border-radius: 6px; }
+    .repo:hover { background: #21262d; }
+    .repo:hover .name { text-decoration: underline; }
+    .name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .count { color: #8b949e; font-size: 12px; white-space: nowrap; }
+    p { margin: 8px 0 0; color: #8b949e; font-size: 12px; }
+    p a { color: #58a6ff; }
+    p a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid #2ea043; outline-offset: 1px; }
+  `;
+
+  function repoLink(cls, url) {
+    const a = el("a", cls);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+
+  // The list sits in a closed shadow root, so websites can't read your repository names.
+  function openRepoList(isPrivate) {
+    closeRepoList();
+    const host = el("div", "ghc-repolist");
+    const root = host.attachShadow({ mode: "closed" });
+    const dialog = el("dialog");
+    // A stylesheet object rather than a <style> element, which some websites' security rules block.
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(REPO_LIST_CSS);
+    root.adoptedStyleSheets = [sheet];
+    root.append(dialog);
+    dialog.addEventListener("close", closeRepoList);
+    // A click on the dialog itself, outside its box, is a click on the dimmed page.
+    dialog.addEventListener("click", (e) => {
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (e.target === dialog && !inside) closeRepoList();
+    });
+    repoList = { host, dialog, isPrivate };
+    fillRepoList();
+    document.documentElement.appendChild(host);
+    // A popup is only as tall as its content, so make room for the list.
+    if (IN_POPUP) document.body.style.minHeight = "320px";
+    dialog.showModal();
+  }
+
+  function closeRepoList() {
+    if (!repoList) return;
+    const { host } = repoList;
+    repoList = null;
+    host.remove();
+    if (IN_POPUP) document.body.style.minHeight = "";
+  }
+
+  function fillRepoList() {
+    const { dialog, isPrivate } = repoList;
+    const d = lastData;
+    const kind = isPrivate ? "private" : "public";
+    const total = isPrivate ? d.todayPrivate : d.todayCommits - d.todayPrivate;
+    const head = el("header");
+    const title = el("h2", null, `${total} ${kind} commit${total === 1 ? "" : "s"} today`);
+    title.id = "title";
+    dialog.setAttribute("aria-labelledby", "title");
+    const x = el("button", "x", "×");
+    x.setAttribute("aria-label", "Close");
+    x.addEventListener("click", closeRepoList);
+    head.append(title, x);
+    dialog.replaceChildren(head);
+
+    const repos = d.todayRepos.filter((r) => r.isPrivate === isPrivate);
+    repos.forEach((r) => {
+      const a = repoLink("repo", r.url);
+      a.append(el("span", "name", r.name), el("span", "count", commitsText(r.count)));
+      dialog.appendChild(a);
+    });
+
+    if (isPrivate && d.todayHidden) {
+      const what = repos.length ? `${d.todayHidden} more can't be listed` : "The repositories can't be listed";
+      const note = el("p", null, `${what} because your token can't see them. To list private repositories, tick `);
+      const link = repoLink("", "https://github.com/settings/tokens");
+      link.textContent = "Open your GitHub tokens";
+      note.append(el("b", null, "repo"), " on your token and save it. ", link);
+      dialog.appendChild(note);
+    }
   }
 
   // Hour and minute only, in the viewer's own locale and system time zone.
@@ -647,6 +765,7 @@
   }
 
   function hide() {
+    closeRepoList();
     if (panel) panel.style.display = "none";
     clearInterval(timer);
     clearInterval(checkTimer);
