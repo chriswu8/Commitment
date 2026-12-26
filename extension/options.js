@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const DEFAULT_TIME = "20:00";
 const DEFAULT_GOAL = 1;
+const MAX_GOAL = 999; // the slider covers 1 to 99; bigger goals use the number field
 
 function setStatus(node, text, isError = false) {
   node.textContent = text;
@@ -11,25 +12,42 @@ function chosenTime() {
   return $("whenCustom").checked ? $("time").value : DEFAULT_TIME;
 }
 
-// The goal in the number field, or 0 if it isn't a whole number of at least 1.
+// The goal in the number field, or 0 if it isn't a whole number from 1 to MAX_GOAL.
 function chosenGoal() {
   const goal = $("goal").valueAsNumber;
-  return Number.isSafeInteger(goal) && goal >= 1 ? goal : 0;
+  return Number.isInteger(goal) && goal >= 1 && goal <= MAX_GOAL ? goal : 0;
 }
 
-// Shows the goal everywhere except the control being used. The slider stops at 99 for bigger goals.
-function showGoal(source) {
-  if (source === $("goalSlider")) $("goal").value = source.value;
+// Keeps the slider, buttons and explanation in step with the number field, which holds the goal.
+// The slider rests at 99 for bigger goals, and stays put while the number isn't valid.
+function showGoal() {
   const goal = chosenGoal();
-  if (goal && source !== $("goalSlider")) $("goalSlider").value = goal;
-  const commits = `${goal.toLocaleString()} ${goal === 1 ? "commit" : "commits"}`;
-  $("goalValue").textContent = goal ? commits : "";
-  $("goalSlider").setAttribute("aria-valuetext", commits);
+  const slider = $("goalSlider");
+  const commits = `${goal} ${goal === 1 ? "commit" : "commits"}`;
+  if (goal) {
+    slider.value = goal;
+    slider.style.setProperty("--fill", (slider.value - slider.min) / (slider.max - slider.min));
+    slider.setAttribute("aria-valuetext", commits);
+  }
+  $("goalDown").setAttribute("aria-disabled", goal === 1);
+  $("goalUp").setAttribute("aria-disabled", goal === MAX_GOAL);
+  $("goal").setAttribute("aria-invalid", !goal);
+  $("goalHint").classList.toggle("error", !goal);
+  const time = chosenTime();
+  const at = time
+    ? `at ${timeOn(new Date(), time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+    : "at your chosen time";
   $("goalHint").textContent = !goal
-    ? "Enter a whole number, 1 or higher."
+    ? `Enter a whole number from 1 to ${MAX_GOAL}.`
     : goal === 1
-      ? "You'll get the email if you haven't made a commit by the time below."
-      : `You'll get the email if you've made fewer than ${commits} by the time below.`;
+      ? `You'll get an email ${at} if you have no commits that day.`
+      : `You'll get an email ${at} if you have fewer than ${commits}.`;
+}
+
+function stepGoal(change) {
+  const goal = chosenGoal() || Number($("goalSlider").value);
+  $("goal").value = Math.min(MAX_GOAL, Math.max(1, goal + change));
+  showGoal();
 }
 
 function timeOn(date, time) {
@@ -43,7 +61,7 @@ function dayKey(d) {
 
 // What's wrong with the reminder fields, or "" if they're fine.
 function reminderProblem() {
-  if (!chosenGoal()) return "Enter a commit goal of 1 or higher.";
+  if (!chosenGoal()) return `Enter a commit goal from 1 to ${MAX_GOAL}.`;
   if (!$("email").value.trim() || !$("email").checkValidity()) return "Enter a valid email address.";
   if (!$("key").value.trim().startsWith("re_")) return "Enter your Resend API key. It starts with re_.";
   if (!chosenTime()) return "Choose a time.";
@@ -73,19 +91,25 @@ chrome.storage.local
     $("email").value = s.reminderEmail || "";
     $("key").value = s.resendKey || "";
     $("goal").value = s.reminderGoal || DEFAULT_GOAL;
-    showGoal();
     if (s.reminderTime && s.reminderTime !== DEFAULT_TIME) {
       $("whenCustom").checked = true;
       $("time").value = s.reminderTime;
     }
+    showGoal();
     showNext();
   });
 
 $("reminderOn").addEventListener("change", () => ($("reminder").hidden = !$("reminderOn").checked));
-$("goalSlider").addEventListener("input", () => showGoal($("goalSlider")));
-$("goal").addEventListener("input", () => showGoal($("goal")));
+$("goalSlider").addEventListener("input", () => {
+  $("goal").value = $("goalSlider").value;
+  showGoal();
+});
+$("goalDown").addEventListener("click", () => stepGoal(-1));
+$("goalUp").addEventListener("click", () => stepGoal(1));
 $("time").addEventListener("focus", () => ($("whenCustom").checked = true));
 $("time").addEventListener("input", () => ($("whenCustom").checked = true));
+// Runs after the listeners above, so the explanation always names the current goal and time.
+for (const type of ["input", "change", "focusin"]) $("reminder").addEventListener(type, showGoal);
 
 $("test").addEventListener("click", async () => {
   const problem = reminderProblem();

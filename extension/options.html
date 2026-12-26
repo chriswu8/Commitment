@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Commitment: Settings</title>
   <style>
     * { box-sizing: border-box; }
@@ -11,23 +12,46 @@
     section { background: #fff; border: 1px solid #d1d9e0; border-radius: 10px; padding: 18px 20px 20px; margin-bottom: 16px; }
     h2 { font-size: 16px; margin: 0; }
     label.field { display: block; margin-top: 14px; font-weight: 600; }
-    input:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 100%; padding: 7px 9px; margin-top: 4px; font: inherit; border: 1px solid #d1d9e0; border-radius: 6px; }
+    input:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 100%; min-height: 44px; padding: 7px 10px; margin-top: 4px; font: inherit; border: 1px solid #818b98; border-radius: 6px; }
     input[type=checkbox], input[type=radio] { accent-color: #1f883d; width: 16px; height: 16px; margin: 0; flex: none; }
-    input:focus-visible, button:focus-visible { outline: 2px solid #1f883d; outline-offset: 1px; }
-    .hint { color: #59636e; font-size: 12px; margin-top: 4px; }
-    .toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
-    fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+    input:focus-visible, button:focus-visible { outline: 2px solid #1f883d; outline-offset: 2px; }
+    .hint { color: #59636e; font-size: 13px; margin-top: 4px; }
+    .toggle { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; cursor: pointer; }
+    fieldset { border: 0; padding: 0; margin: 20px 0 0; }
     legend { padding: 0; font-weight: 600; }
-    .choice { display: flex; align-items: center; gap: 9px; min-height: 36px; cursor: pointer; }
-    .choice small { color: #59636e; font-size: 12px; }
+    .choice { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+    .choice small { color: #59636e; font-size: 13px; }
     #time { width: 130px; margin: 0; }
-    .goal-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-weight: 600; }
-    #goalValue { color: #1a7f37; font-size: 16px; }
-    #goalSlider { display: block; width: 100%; height: 28px; margin: 2px 0 0; accent-color: #1f883d; cursor: pointer; }
-    .ends { display: flex; justify-content: space-between; color: #59636e; font-size: 12px; }
-    .custom { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
-    #goal { width: 100px !important; margin: 0 !important; }
-    button { padding: 7px 16px; font: inherit; font-weight: 600; border: 1px solid #d1d9e0; border-radius: 6px; background: #f6f8fa; color: inherit; cursor: pointer; }
+    #reminder { margin-top: 16px; padding-top: 16px; border-top: 1px solid #d1d9e0; }
+    .switch { display: flex; align-items: center; gap: 8px; flex: none; font-weight: 600; }
+    .switch::before { content: "Off"; color: #59636e; }
+    .switch:has(:checked)::before { content: "On"; color: #1a7f37; }
+    #reminderOn { appearance: none; position: relative; width: 44px; height: 24px; border-radius: 12px; background: #6e7781; cursor: pointer; }
+    #reminderOn::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+    #reminderOn:checked { background: #1f883d; }
+    #reminderOn:checked::after { translate: 20px; }
+    .label { font-weight: 600; }
+    .goal { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 20px; margin-top: 6px; }
+    .slider { flex: 1 1 200px; }
+    #goalSlider { --fill: 0; appearance: none; display: block; width: 100%; height: 44px; margin: 0; border-radius: 6px; background: none; cursor: pointer; }
+    #goalSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(#1f883d, #1f883d) no-repeat 0 / calc(11px + var(--fill) * (100% - 22px)) 100% #c4ccd4; }
+    #goalSlider::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 0; border-radius: 50%; background: #1f883d; }
+    .ends { display: flex; justify-content: space-between; margin-top: -8px; padding: 0 5px; color: #59636e; font-size: 13px; }
+    .stepper { display: flex; flex: none; width: 130px; height: 40px; margin-top: 2px; border: 1px solid #818b98; border-radius: 6px; }
+    .stepper button { width: 38px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: none; color: #59636e; font-size: 16px; }
+    .stepper button:hover:not([aria-disabled=true]) { background: #f6f8fa; color: #1f2328; }
+    .stepper button[aria-disabled=true] { color: #818b98; cursor: default; }
+    .stepper :focus-visible { outline-offset: -1px; }
+    #goal { flex: 1; width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; font-weight: 600 !important; text-align: center; appearance: textfield; }
+    #goal::-webkit-inner-spin-button { appearance: none; margin: 0; }
+    #goalHint { margin-top: 8px; color: #1f2328; font-size: 14px; }
+    #goalHint.error { color: #cf222e; }
+    @media (prefers-reduced-motion: no-preference) { #reminderOn, #reminderOn::after { transition: .15s; } }
+    @media (forced-colors: active) {
+      #reminderOn, #goalSlider, #goalSlider::-webkit-slider-thumb { appearance: auto; }
+      #reminderOn::after { display: none; }
+    }
+    button { min-height: 44px; padding: 7px 16px; font: inherit; font-weight: 600; border: 1px solid #d1d9e0; border-radius: 6px; background: #f6f8fa; color: inherit; cursor: pointer; }
     button:disabled { opacity: .6; cursor: default; }
     #save { background: #1f883d; border-color: #1f883d; color: #fff; }
     #test { margin-top: 14px; }
@@ -52,20 +76,30 @@
   <section>
     <label class="toggle">
       <span>
-        <h2>Email reminder</h2>
-        <span class="hint">Get an email on days you're below your commit goal.</span>
+        <h2 id="reminderTitle">Email reminder</h2>
+        <span class="hint" id="reminderHint">Get an email when you're below your commit goal.</span>
       </span>
-      <input type="checkbox" id="reminderOn">
+      <span class="switch"><input type="checkbox" role="switch" id="reminderOn" aria-labelledby="reminderTitle" aria-describedby="reminderHint"></span>
     </label>
     <div id="reminder" hidden>
-      <div class="goal-head"><label for="goalSlider">Daily commit goal</label><output id="goalValue" for="goalSlider goal">1 commit</output></div>
-      <input type="range" id="goalSlider" min="1" max="99" value="1">
-      <div class="ends" aria-hidden="true"><span>1</span><span>99</span></div>
-      <label class="custom">Or enter any number <input type="number" id="goal" min="1" step="1" value="1" inputmode="numeric"></label>
-      <div class="hint" id="goalHint"></div>
+      <div role="group" aria-labelledby="goalLabel">
+        <div class="label" id="goalLabel">Daily commit goal</div>
+        <div class="goal">
+          <div class="slider">
+            <input type="range" id="goalSlider" min="1" max="99" value="1" aria-label="Daily commit goal">
+            <div class="ends" aria-hidden="true"><span>1</span><span>99+</span></div>
+          </div>
+          <div class="stepper">
+            <button type="button" id="goalDown" aria-label="One commit fewer">−</button>
+            <input type="number" id="goal" min="1" max="999" step="1" value="1" inputmode="numeric" aria-label="Daily commit goal, 1 to 999" aria-describedby="goalHint">
+            <button type="button" id="goalUp" aria-label="One commit more">+</button>
+          </div>
+        </div>
+        <div class="hint" id="goalHint"></div>
+      </div>
       <fieldset>
         <legend>When to remind you</legend>
-        <label class="choice"><input type="radio" name="when" id="whenDefault" checked> 8:00 PM <small>Default. Leaves 4 hours to save your streak.</small></label>
+        <label class="choice"><input type="radio" name="when" id="whenDefault" checked> 8:00&nbsp;PM <small>Default. Leaves 4 hours to catch up.</small></label>
         <label class="choice"><input type="radio" name="when" id="whenCustom"> Choose a time <input type="time" id="time" value="20:00" aria-label="Reminder time"></label>
       </fieldset>
       <label class="field" for="email">Your email</label>

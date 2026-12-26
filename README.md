@@ -82,7 +82,7 @@ Set a daily commit goal and get an email on days you're below it. The goal is **
 1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
 2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
 3. Open the extension's options, as in [step 3 of the install](#3-enter-your-details), and turn on **Email reminder**.
-4. Set your **Daily commit goal** with the slider (1 to 99), or type any higher number in the box. Commits are counted like in the **Today** view, including private ones.
+4. Set your **Daily commit goal** with the slider, or with the number box next to it, which goes up to 999. Commits are counted like in the **Today** view, including private ones.
 5. Keep 8:00 PM, or select **Choose a time** and pick your own.
 6. Enter your email and the Resend key, then click **Send a test email**.
 7. When the test arrives, click **Save**.
