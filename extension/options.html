@@ -11,7 +11,7 @@
     section { background: #fff; border: 1px solid #d1d9e0; border-radius: 10px; padding: 18px 20px 20px; margin-bottom: 16px; }
     h2 { font-size: 16px; margin: 0; }
     label.field { display: block; margin-top: 14px; font-weight: 600; }
-    input:not([type=checkbox]):not([type=radio]) { width: 100%; padding: 7px 9px; margin-top: 4px; font: inherit; border: 1px solid #d1d9e0; border-radius: 6px; }
+    input:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 100%; padding: 7px 9px; margin-top: 4px; font: inherit; border: 1px solid #d1d9e0; border-radius: 6px; }
     input[type=checkbox], input[type=radio] { accent-color: #1f883d; width: 16px; height: 16px; margin: 0; flex: none; }
     input:focus-visible, button:focus-visible { outline: 2px solid #1f883d; outline-offset: 1px; }
     .hint { color: #59636e; font-size: 12px; margin-top: 4px; }
@@ -21,6 +21,12 @@
     .choice { display: flex; align-items: center; gap: 9px; min-height: 36px; cursor: pointer; }
     .choice small { color: #59636e; font-size: 12px; }
     #time { width: 130px; margin: 0; }
+    .goal-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-weight: 600; }
+    #goalValue { color: #1a7f37; font-size: 16px; }
+    #goalSlider { display: block; width: 100%; height: 28px; margin: 2px 0 0; accent-color: #1f883d; cursor: pointer; }
+    .ends { display: flex; justify-content: space-between; color: #59636e; font-size: 12px; }
+    .custom { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+    #goal { width: 100px !important; margin: 0 !important; }
     button { padding: 7px 16px; font: inherit; font-weight: 600; border: 1px solid #d1d9e0; border-radius: 6px; background: #f6f8fa; color: inherit; cursor: pointer; }
     button:disabled { opacity: .6; cursor: default; }
     #save { background: #1f883d; border-color: #1f883d; color: #fff; }
@@ -47,11 +53,16 @@
     <label class="toggle">
       <span>
         <h2>Email reminder</h2>
-        <span class="hint">Get an email if you haven't contributed yet that day.</span>
+        <span class="hint">Get an email on days you're below your commit goal.</span>
       </span>
       <input type="checkbox" id="reminderOn">
     </label>
     <div id="reminder" hidden>
+      <div class="goal-head"><label for="goalSlider">Daily commit goal</label><output id="goalValue" for="goalSlider goal">1 commit</output></div>
+      <input type="range" id="goalSlider" min="1" max="99" value="1">
+      <div class="ends" aria-hidden="true"><span>1</span><span>99</span></div>
+      <label class="custom">Or enter any number <input type="number" id="goal" min="1" step="1" value="1" inputmode="numeric"></label>
+      <div class="hint" id="goalHint"></div>
       <fieldset>
         <legend>When to remind you</legend>
         <label class="choice"><input type="radio" name="when" id="whenDefault" checked> 8:00 PM <small>Default. Leaves 4 hours to save your streak.</small></label>

@@ -254,7 +254,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
             key: msg.key,
             to: msg.to,
             subject: "Commitment test email",
-            text: "Your reminder emails are working. You'll only get one on days you haven't contributed yet.\n",
+            text: "Your reminder emails are working. You'll only get one on days you're below your commit goal.\n",
           });
     work.then(() => sendResponse({ ok: true })).catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;

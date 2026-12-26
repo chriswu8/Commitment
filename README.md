@@ -2,7 +2,7 @@
 
 See your GitHub contributions and streak in a click, without visiting your GitHub profile.
 
-Commitment is a browser extension for **Microsoft Edge and Google Chrome**. **Its lightweight panel provides quick access to GitHub activity without leaving the current page or needing to open a new tab.** It can also email you on days when you haven't contributed yet, while there's still time to save your streak.
+Commitment is a browser extension for **Microsoft Edge and Google Chrome**. **Its lightweight panel provides quick access to GitHub activity without leaving the current page or needing to open a new tab.** It can also email you on days when you're below your commit goal, while there's still time to catch up.
 
 ![The Commitment panel open on a web page, showing a month of contributions and a 47-day streak](docs/panel.png)
 
@@ -75,16 +75,17 @@ Point at a tile to see its date and count. While the panel is open, it checks fo
 
 ## Daily email reminder (optional)
 
-Get an email if you haven't contributed yet that day. It comes at **8 PM** by default, which leaves you four hours to save your streak, or at any time you choose.
+Set a daily commit goal and get an email on days you're below it. The goal is **1 commit** by default. The email comes at **8 PM** by default, which leaves you four hours to catch up, or at any time you choose.
 
-![The Commitment settings page, with the email reminder turned on and set to 8 PM](docs/settings.png)
+![The Commitment settings page, with the email reminder turned on, a goal of 5 commits a day and the time set to 8 PM](docs/settings.png)
 
 1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
 2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
 3. Open the extension's options, as in [step 3 of the install](#3-enter-your-details), and turn on **Email reminder**.
-4. Keep 8:00 PM, or select **Choose a time** and pick your own.
-5. Enter your email and the Resend key, then click **Send a test email**.
-6. When the test arrives, click **Save**.
+4. Set your **Daily commit goal** with the slider (1 to 99), or type any higher number in the box. Commits are counted like in the **Today** view, including private ones.
+5. Keep 8:00 PM, or select **Choose a time** and pick your own.
+6. Enter your email and the Resend key, then click **Send a test email**.
+7. When the test arrives, click **Save**.
 
 Your browser needs to be open at that time. If it's closed, the reminder is sent when you open it later that day. The Resend key is stored only in your browser and sent only to Resend.
 
@@ -93,7 +94,7 @@ Resend delivers these emails only to the address you signed up with.
 <details>
 <summary>Get reminders even when your browser is closed</summary>
 
-`reminder.py` sends the same kind of reminder from your computer, without the browser. It needs [Python](https://www.python.org/downloads/) 3.10 or newer and a Resend key (steps 1 and 2 above). Turn off **Email reminder** in the extension if you use it, or you'll get two emails.
+`reminder.py` sends a simpler reminder from your computer, without the browser. It doesn't use your commit goal: it emails you only on days with no contributions at all. It needs [Python](https://www.python.org/downloads/) 3.10 or newer and a Resend key (steps 1 and 2 above). Turn off **Email reminder** in the extension if you use it, or you'll get two emails.
 
 1. In the project folder, copy `config.example.json` to `config.json` and fill it in:
    ```json

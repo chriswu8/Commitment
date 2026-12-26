@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const DEFAULT_TIME = "20:00";
+const DEFAULT_GOAL = 1;
 
 function setStatus(node, text, isError = false) {
   node.textContent = text;
@@ -8,6 +9,27 @@ function setStatus(node, text, isError = false) {
 
 function chosenTime() {
   return $("whenCustom").checked ? $("time").value : DEFAULT_TIME;
+}
+
+// The goal in the number field, or 0 if it isn't a whole number of at least 1.
+function chosenGoal() {
+  const goal = $("goal").valueAsNumber;
+  return Number.isSafeInteger(goal) && goal >= 1 ? goal : 0;
+}
+
+// Shows the goal everywhere except the control being used. The slider stops at 99 for bigger goals.
+function showGoal(source) {
+  if (source === $("goalSlider")) $("goal").value = source.value;
+  const goal = chosenGoal();
+  if (goal && source !== $("goalSlider")) $("goalSlider").value = goal;
+  const commits = `${goal.toLocaleString()} ${goal === 1 ? "commit" : "commits"}`;
+  $("goalValue").textContent = goal ? commits : "";
+  $("goalSlider").setAttribute("aria-valuetext", commits);
+  $("goalHint").textContent = !goal
+    ? "Enter a whole number, 1 or higher."
+    : goal === 1
+      ? "You'll get the email if you haven't made a commit by the time below."
+      : `You'll get the email if you've made fewer than ${commits} by the time below.`;
 }
 
 function timeOn(date, time) {
@@ -21,6 +43,7 @@ function dayKey(d) {
 
 // What's wrong with the reminder fields, or "" if they're fine.
 function reminderProblem() {
+  if (!chosenGoal()) return "Enter a commit goal of 1 or higher.";
   if (!$("email").value.trim() || !$("email").checkValidity()) return "Enter a valid email address.";
   if (!$("key").value.trim().startsWith("re_")) return "Enter your Resend API key. It starts with re_.";
   if (!chosenTime()) return "Choose a time.";
@@ -41,7 +64,7 @@ async function showNext() {
 }
 
 chrome.storage.local
-  .get(["user", "token", "reminderOn", "reminderEmail", "resendKey", "reminderTime"])
+  .get(["user", "token", "reminderOn", "reminderEmail", "resendKey", "reminderTime", "reminderGoal"])
   .then((s) => {
     $("user").value = s.user || "";
     $("token").value = s.token || "";
@@ -49,6 +72,8 @@ chrome.storage.local
     $("reminder").hidden = !s.reminderOn;
     $("email").value = s.reminderEmail || "";
     $("key").value = s.resendKey || "";
+    $("goal").value = s.reminderGoal || DEFAULT_GOAL;
+    showGoal();
     if (s.reminderTime && s.reminderTime !== DEFAULT_TIME) {
       $("whenCustom").checked = true;
       $("time").value = s.reminderTime;
@@ -57,6 +82,8 @@ chrome.storage.local
   });
 
 $("reminderOn").addEventListener("change", () => ($("reminder").hidden = !$("reminderOn").checked));
+$("goalSlider").addEventListener("input", () => showGoal($("goalSlider")));
+$("goal").addEventListener("input", () => showGoal($("goal")));
 $("time").addEventListener("focus", () => ($("whenCustom").checked = true));
 $("time").addEventListener("input", () => ($("whenCustom").checked = true));
 
@@ -83,6 +110,7 @@ $("save").addEventListener("click", async () => {
       reminderEmail: $("email").value.trim(),
       resendKey: $("key").value.trim(),
       reminderTime: chosenTime(),
+      reminderGoal: chosenGoal(),
     });
     const old = await chrome.storage.local.get(["reminderOn", "reminderTime"]);
     if (!old.reminderOn || old.reminderTime !== next.reminderTime) {
