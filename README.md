@@ -1,96 +1,78 @@
 # Commitment
 
-Commitment keeps you coding every day. It shows your GitHub contributions in a small panel on any web page, and it can email you when you haven't committed that day.
+Commitment is a browser extension for **Microsoft Edge and Google Chrome** that helps you code every day. It shows your GitHub contributions and current streak in a small panel on any web page. An optional script can also email you on days when you haven't contributed yet.
 
-- **Today:** your commits and contributions for today.
-- **Past week:** the last 7 days as colored tiles.
-- **Year:** your yearly heatmap, like your GitHub profile. Use the two tabs inside it to switch between the **Rolling year** (the last 12 months) and the **Calendar year** (January 1 through today).
+- [Install it](#install)
+- [Use it](#how-to-use-it)
+- [Set up the daily email reminder](#daily-email-reminder-optional)
+- [Fix a problem](#troubleshooting)
 
-Tile colors show how busy each day was, relative to the busiest day in the view you're looking at.
+## Install
 
-The project has two parts:
-1. **Browser extension** (`edge-extension`): works in **Microsoft Edge and Google Chrome**. It shows the panel and has an on/off toggle.
-2. **Daily reminder script** (`reminder.py`): emails you if you have no contributions that day. It runs on your computer, separately from the browser.
+You need a GitHub account, and Edge or Chrome.
 
-You can use either part on its own.
+### 1. Create a GitHub token
 
----
+The extension uses a token to read your contributions.
 
-## What you need
+1. On GitHub, open [Settings > Developer settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens).
+2. Click **Generate new token**, then **Generate new token (classic)**.
+3. Give it a name such as `Commitment` and choose an expiration date.
+4. Under **Select scopes**, leave everything unchecked. Tick **repo** only if you want to include private repositories. That scope also allows changes to your repositories, so keep the token especially safe.
+5. Click **Generate token** and copy it right away. GitHub shows it only once.
 
-- A GitHub account
-- Python 3.10 or newer (for the reminder script only)
-- Microsoft Edge or Google Chrome
-- A free Resend account (for the reminder email only)
+Treat the token like a password, and don't share it.
 
----
+### 2. Add the extension to your browser
 
-## Step 1: Get your GitHub username and token
-
-1. Your **username** is the name in your GitHub profile URL: `github.com/<username>`.
-2. Create the **token**:
-   1. Sign in to GitHub and go to **Settings** (click your profile picture, then Settings).
-   2. In the left sidebar, scroll to the bottom and click **Developer settings**.
-   3. Click **Personal access tokens**, then **Tokens (classic)**.
-   4. Click **Generate new token**, then **Generate new token (classic)**. Confirm your password if asked.
-   5. Give it a name such as `Commitment`, and pick an expiration date. A longer expiration is more convenient, but a shorter one is safer.
-   6. Under **Select scopes**, leave everything unchecked for public activity. Tick **repo** only if you want private-repository commits counted.
-   7. Click **Generate token**, then **copy it right away**. GitHub shows it only once.
-
-Treat the token like a password. Don't share it or commit it to a repository.
-
-## Step 2: Get a Resend API key (reminder email only)
-
-Skip this step if you don't want the daily email.
-
-1. Go to [resend.com](https://resend.com) and click **Sign up**. Sign up with the Google account that should receive the reminders.
-2. In the dashboard, click **API Keys** in the sidebar, then **Create API Key**.
-3. Give it a name such as `Commitment reminder` and set the permission to **Sending access**.
-4. Click **Add**, then **copy the key right away**. It's shown only once. It starts with `re_`.
-
-By default, emails are sent from `onboarding@resend.dev`. Resend delivers those test emails only to the address you signed up with. To send to other addresses, verify your own domain in Resend.
-
----
-
-## Step 3: Install the browser extension (Edge or Chrome)
-
-The steps are almost the same in both browsers.
-
-1. Get the project. Either download it from GitHub or clone it:
+1. Download this project (**Code > Download ZIP**, then unzip it), or clone it:
    ```
    git clone https://github.com/chriswu8/Commitment.git
    ```
-2. Open the extensions page:
-   - **Edge:** go to `edge://extensions`
-   - **Chrome:** go to `chrome://extensions`
-3. Turn on **Developer mode** (a toggle in the corner of the page).
-4. Click **Load unpacked** and select the `edge-extension` folder inside the project.
-5. The **Commitment** card appears in the list. Pin its icon to the toolbar if you want quick access.
+2. Go to `edge://extensions` in Edge or `chrome://extensions` in Chrome.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and select the `edge-extension` folder. The same folder works in both browsers.
+5. Pin the Commitment icon to your toolbar so it's easy to reach.
 
-### Enter your username and token
+### 3. Enter your details
 
-1. On the Commitment card, click **Details**, then **Extension options**.
-   - If you don't see that link, right-click the Commitment icon in the toolbar and choose **Options** (Chrome) or **Extension options** (Edge).
-2. Enter your GitHub **username** and paste your **token**.
+1. Right-click the Commitment icon and choose **Options** (Chrome) or **Extension options** (Edge).
+2. Enter your GitHub username and paste your token.
 3. Click **Save**.
 
-Your settings are stored only in this browser profile. The extension sends them only to `api.github.com`.
+Both are stored only in your browser and sent only to GitHub.
 
-### Turn the panel on
+## How to use it
 
-1. Open any website.
-2. Click the Commitment icon in the toolbar. The panel appears in the top-right corner.
+**Click the Commitment icon** to show the panel, and click it again to hide it. Once it's on, the panel appears on every website you visit.
 
-Use the dropdown in the panel to switch between views. In the Month view, use the **‹ ›** arrows to move between months, or click the calendar icon to jump to any month since your GitHub account was created. In the Year view, click **Expand** for bigger tiles with month and weekday labels. Click the icon again to hide the panel everywhere.
+On pages where browsers block extensions, such as a new tab, the icon opens the same stats in a small window instead.
 
-After changing any file in the extension folder, click the reload arrow on the Commitment card on the extensions page, then refresh your web pages.
+Use the dropdown at the top of the panel to change the view:
 
----
+| View | What it shows |
+| --- | --- |
+| **Today** | Today's commits and contributions, how they compare with yesterday, your 30-day average and your longest streak ever |
+| **Week** | This week, or the last 7 days |
+| **Month** | This month, or the last 30 days. Use **‹ ›** to move between months, or the calendar icon to jump to any month since you joined GitHub |
+| **Year** | The last 12 months, or the calendar year. Click **Expand** for bigger tiles with month and weekday labels |
 
-## Step 4: Set up the daily reminder email (optional)
+How to read the panel:
 
-1. In the project folder, copy `config.example.json` to `config.json`. Keep this file private; it's ignored by git.
-2. Fill it in:
+- **Flame:** your current streak, which is how many days in a row you've contributed.
+- **Tile color:** brighter green means a busier day, compared with the busiest day in that view.
+- **White outline:** a day that hasn't happened yet.
+- **Contributions:** commits, pull requests, issues and code reviews, as counted on your GitHub profile.
+
+Point at a tile to see its date and count. The numbers refresh every 15 minutes, and the longest streak every 6 hours.
+
+## Daily email reminder (optional)
+
+`reminder.py` emails you if you have no contributions that day. It runs on your computer, separately from the extension, and needs [Python](https://www.python.org/downloads/) 3.10 or newer.
+
+1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
+2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
+3. In the project folder, copy `config.example.json` to `config.json` and fill it in:
    ```json
    {
      "user": "your-github-username",
@@ -100,32 +82,22 @@ After changing any file in the extension folder, click the reload arrow on the C
      "from_email": "onboarding@resend.dev"
    }
    ```
-   - `notify_email` is where reminders are sent.
-   - `from_email` can stay as `onboarding@resend.dev` until you verify a domain.
-3. Test it:
-   ```powershell
-   python reminder.py
+   Keep this file private. Git ignores it, so it won't be uploaded.
+4. Send yourself a test email:
    ```
-   It prints your contribution count for today. If you have none, it sends the reminder email right away. If you have contributions, it does nothing. To send a test email anyway, run `python reminder.py --force`.
-4. Schedule it to run every evening. In PowerShell, from any folder:
-   ```powershell
-   schtasks /Create /SC DAILY /TN "Commitment daily reminder" /TR "python \"C:\path\to\github-contrib-widget\reminder.py\"" /ST 21:00
+   python reminder.py --force
    ```
-   Replace the path with the real location of `reminder.py`. The script runs at 9 PM each day.
+5. On Windows, schedule it for 9 PM every day. Run this in PowerShell with the real path to `reminder.py`:
+   ```powershell
+   schtasks /Create /SC DAILY /TN "Commitment daily reminder" /TR "python \"C:\path\to\Commitment\reminder.py\"" /ST 21:00
+   ```
 
----
+With `onboarding@resend.dev` as the sender, Resend delivers only to the address you signed up with. To send to another address, verify your own domain in Resend.
 
 ## Troubleshooting
 
-- **The panel says "Add your GitHub username and token":** open the extension's Settings (Step 3) and save both values.
-- **The panel says GitHub returned an error:** check the token is correct and hasn't expired.
-- **The panel doesn't appear on a page:** click the Commitment icon. Browsers don't allow extensions to add panels to the new tab page (even though it can look like Google), browser settings or the extension stores. On those pages, the icon opens the same stats in a small window instead.
-- **No extension icon:** make sure the extension is turned on in the extensions page.
-- **The reminder doesn't send:** run `python reminder.py --force` to test. Check that `resend_api_key` is set and that `notify_email` matches the address you signed up to Resend with.
-
-## Files
-
-- `edge-extension/`: the browser extension for Edge and Chrome
-- `reminder.py`: the daily reminder script
-- `github_contrib_widget.py`: a standalone desktop widget (optional, Windows)
-- `config.example.json`: template for your settings
+- **"Add your GitHub username and token":** enter both in the extension's options ([step 3](#3-enter-your-details)).
+- **"GitHub returned HTTP 401":** your token is wrong or has expired. Create a new one and save it in the options.
+- **"Extension was reloaded; refresh this page":** refresh the page.
+- **You downloaded a newer version:** click the reload arrow on the Commitment card on the extensions page.
+- **The reminder doesn't arrive:** run `python reminder.py --force` and read the message it prints. Check that `notify_email` is the address you signed up to Resend with.
