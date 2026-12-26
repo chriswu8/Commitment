@@ -74,6 +74,8 @@ Point at a tile to see its date and count. The numbers refresh every 15 minutes,
 
 Get an email if you haven't contributed yet that day. It comes at **8 PM** by default, which leaves you four hours to save your streak, or at any time you choose.
 
+![The Commitment settings page, with the email reminder turned on and set to 8 PM](docs/settings.png)
+
 1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
 2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
 3. Open the extension's options, as in [step 3 of the install](#3-enter-your-details), and turn on **Email reminder**.
