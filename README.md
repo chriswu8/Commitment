@@ -22,7 +22,7 @@ The extension uses a token to read your contributions.
 1. On GitHub, open [Settings > Developer settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens).
 2. Click **Generate new token**, then **Generate new token (classic)**.
 3. Give it a name such as `Commitment` and choose an expiration date.
-4. Under **Select scopes**, leave everything unchecked. Tick **repo** only if you want to include private repositories. That scope also allows changes to your repositories, so keep the token especially safe.
+4. Under **Select scopes**, leave everything unchecked. Private contributions still count if **Private contributions** is turned on under **Contribution settings** on your GitHub profile. GitHub doesn't say what type they are, so the panel counts them all as commits. Tick **repo** only if you want them counted by type. That scope also allows changes to your repositories, so keep the token especially safe.
 5. Click **Generate token** and copy it right away. GitHub shows it only once.
 
 Treat the token like a password, and don't share it.

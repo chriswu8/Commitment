@@ -6,6 +6,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
+      restrictedContributionsCount
       contributionCalendar {
         totalContributions
         weeks { contributionDays { date contributionCount color } }
@@ -116,9 +117,15 @@ function loadToday(token, user, now) {
   return gql(token, { login: user, from: start.toISOString(), to: now.toISOString() });
 }
 
+// Commits including private work. Without the repo scope GitHub gives private contributions only as
+// one number, not split by type, so they all count as commits here.
+function commitCount(coll) {
+  return coll.totalCommitContributions + coll.restrictedContributionsCount;
+}
+
 // Changes whenever today's numbers do, or when a new day starts.
 function todayMark(coll, now) {
-  return `${localDay(now)}:${coll.totalCommitContributions}:${coll.contributionCalendar.totalContributions}`;
+  return `${localDay(now)}:${commitCount(coll)}:${coll.contributionCalendar.totalContributions}`;
 }
 
 // Small, frequent check that tells open panels when to reload. Panels in several windows share
@@ -158,7 +165,7 @@ async function loadStats() {
   const weekTotal = last7.reduce((sum, d) => sum + d.contributionCount, 0);
 
   return {
-    todayCommits: todayColl.totalCommitContributions,
+    todayCommits: commitCount(todayColl),
     todayTotal: today ? today.contributionCount : 0,
     weekTotal,
     last7,
