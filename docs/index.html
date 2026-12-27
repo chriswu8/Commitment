@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commitment: Troubleshooting</title>
+<meta name="description" content="Fix common problems with the Commitment browser extension.">
+<link rel="icon" href="icon.png">
+<!-- Keep these steps the same as the Troubleshooting section in README.md. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1117);--fg:light-dark(#1f2328,#e6edf3);--a:light-dark(#dcf3e3,#143522);--b:light-dark(#f6fcf8,#0f1c15);--line:light-dark(#8fcfa5,#2f6f47);--link:light-dark(#0969da,#58a6ff)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:24px}
+
+a{color:var(--link)}
+h1{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:28px;line-height:1.25}
+h1 img{width:32px;height:32px}
+details{margin:10px 0}
+
+summary{display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:44px;padding:8px 16px;list-style:none;cursor:pointer;font-weight:600;font-size:15px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(90deg,var(--a),var(--b))}
+
+summary::-webkit-details-marker{display:none}
+
+summary::after{content:"";flex:none;width:8px;height:8px;margin:0 3px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg}
+
+details[open]>summary::after{rotate:45deg;translate:0 -2px}
+
+summary:hover{border-color:#1f883d}
+summary:focus-visible{outline:2px solid #1f883d;outline-offset:2px}
+
+details>:not(summary){margin-left:16px;margin-right:16px}
+details>summary+*{margin-top:14px}
+
+@media(prefers-reduced-motion:no-preference){summary::after{transition:rotate .15s}}
+</style>
+</head>
+<body>
+<main>
+<h1><img src="icon.png" alt="">Commitment troubleshooting</h1>
+<p>Select a problem to see how to fix it.</p>
+<details>
+<summary>The panel says "Add your GitHub username and token"</summary>
+<p>The extension doesn't have your GitHub details yet.</p>
+<ol>
+<li>Right-click the Commitment icon.</li>
+<li>Select <strong>Options</strong> in Chrome, or <strong>Extension options</strong> in Edge.</li>
+<li>Enter your GitHub username and token. To create a token, see <a href="https://github.com/chriswu8/Commitment#1-create-a-github-token">Create a GitHub token</a>.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p><strong>Result:</strong> The panel shows your contributions the next time you open it.</p>
+</details>
+<details>
+<summary>The panel says "GitHub returned HTTP 401"</summary>
+<p>GitHub rejected your token because it's incorrect, expired or deleted.</p>
+<ol>
+<li><a href="https://github.com/chriswu8/Commitment#1-create-a-github-token">Create a new GitHub token</a> and copy it.</li>
+<li>Right-click the Commitment icon.</li>
+<li>Select <strong>Options</strong> in Chrome, or <strong>Extension options</strong> in Edge.</li>
+<li>Replace the old token with the new one.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p><strong>Result:</strong> The error is gone the next time you open the panel.</p>
+</details>
+<details>
+<summary>The panel says "Extension was reloaded; refresh this page"</summary>
+<p>The page was already open when the extension was updated or reloaded, so it's still using the old version.</p>
+<ol>
+<li>Refresh the page.</li>
+<li>Click the Commitment icon if the panel doesn't appear.</li>
+</ol>
+</details>
+<details>
+<summary>Private repositories aren't listed by name</summary>
+<p>Your token can count private contributions, but it can't see which repositories they belong to.</p>
+<p><strong>Before you start:</strong> The <strong>repo</strong> scope also allows changes to your repositories. Skip these steps if the count is enough.</p>
+<ol>
+<li>Open <a href="https://github.com/settings/tokens">your GitHub tokens</a>.</li>
+<li>Click the token you use for Commitment.</li>
+<li>Select the <strong>repo</strong> checkbox.</li>
+<li>Select the <strong>read:user</strong> checkbox, under <strong>user</strong>.</li>
+<li>Click <strong>Update token</strong>.</li>
+</ol>
+<p><strong>Result:</strong> Clicking <strong>Private</strong> in the <strong>Today</strong> view lists the repositories by name. The token itself stays the same, so you don't need to enter it again.</p>
+</details>
+<details>
+<summary>The reminder email doesn't arrive</summary>
+<p>A test email shows whether the problem is your email address, your Resend key or your spam filter.</p>
+<ol>
+<li>Right-click the Commitment icon.</li>
+<li>Select <strong>Options</strong> in Chrome, or <strong>Extension options</strong> in Edge.</li>
+<li>Check that <strong>Email reminder</strong> is on.</li>
+<li>Check that <strong>Your email</strong> is the address you signed up to Resend with.</li>
+<li>Click <strong>Send a test email</strong>.</li>
+<li>Fix the problem if an error appears next to the button, then send another test.</li>
+<li>Check your inbox and your spam folder.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p><strong>Note:</strong> The email is sent only on days you're below your commit goal, and only while your browser is open.</p>
+</details>
+<details>
+<summary>A newer version doesn't show up after you download it</summary>
+<p>The browser keeps using the old version until you reload the extension.</p>
+<ol>
+<li>Replace the files in your existing <code class="notranslate">extension</code> folder with the new ones.</li>
+<li>Go to <code class="notranslate">edge://extensions</code> in Edge, or <code class="notranslate">chrome://extensions</code> in Chrome.</li>
+<li>Click the reload arrow on the Commitment card.</li>
+<li>Refresh any pages you already have open.</li>
+</ol>
+</details>
+<p>Go back to the <a href="https://github.com/chriswu8/Commitment#readme">Commitment README</a>.</p>
+</main>
+</body>
+</html>

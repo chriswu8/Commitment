@@ -176,7 +176,7 @@ To send from your own address, verify your domain in Resend, then change `from_e
 
 ## Troubleshooting
 
-Select a problem to see how to fix it.
+Select a problem to see how to fix it. You can also read these steps on the [troubleshooting page](https://chriswu8.github.io/Commitment/).
 
 <details>
 <summary><b>The panel says "Add your GitHub username and token"</b></summary>
