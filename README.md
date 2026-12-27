@@ -13,90 +13,143 @@ Commitment is a browser extension for **Microsoft Edge and Google Chrome**. **It
 
 ## Install
 
-You need a GitHub account, and Edge or Chrome.
+**Before you start:** You need a GitHub account, and Microsoft Edge or Google Chrome.
 
 ### 1. Create a GitHub token
 
-The extension uses a token to read your contributions.
+A token works like a password. It lets the extension read your contributions without your real password.
 
-1. On GitHub, open [Settings > Developer settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens).
+1. Open [GitHub's token page](https://github.com/settings/tokens).
 2. Click **Generate new token**, then **Generate new token (classic)**.
-3. Give it a name such as `Commitment` and choose an expiration date.
-4. Under **Select scopes**, leave everything unchecked. Private contributions still count if **Private contributions** is turned on under **Contribution settings** on your GitHub profile. GitHub doesn't say what type they are, so the panel counts them all as commits. Tick **repo** and **read:user** (under **user**) only if you want them counted by type and listed by name. The **repo** scope also allows changes to your repositories, so keep the token especially safe.
-5. Click **Generate token** and copy it right away. GitHub shows it only once.
+3. Enter a name, such as `Commitment`.
+4. Choose an expiration date.
+5. Leave all the checkboxes under **Select scopes** empty.
+6. Click **Generate token**.
+7. Copy the token. GitHub shows it only once.
 
-Treat the token like a password, and don't share it.
+**Note:** Don't share your token with anyone.
+
+<details>
+<summary><b>Optional: Count your private contributions</b></summary>
+
+Private contributions are the ones you make in private repositories. GitHub shares how many you made only if you allow it.
+
+1. Open your GitHub profile.
+2. Click **Contribution settings**, above your contribution graph.
+3. Select **Private contributions**.
+
+**Result:** The panel includes your private contributions. It counts them all as commits, because GitHub doesn't say what type they are.
+
+To also see the names of your private repositories, follow the steps under **Private repositories aren't listed by name** in [Troubleshooting](#troubleshooting).
+
+</details>
 
 ### 2. Add the extension to your browser
 
-1. Download this project (**Code > Download ZIP**, then unzip it), or clone it:
-   ```
-   git clone https://github.com/chriswu8/Commitment.git
-   ```
-2. Go to `edge://extensions` in Edge or `chrome://extensions` in Chrome.
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the `extension` folder. The same folder works in both browsers.
-5. Pin the Commitment icon to your toolbar so it's easy to reach.
+1. Click **Code** at the top of this page, then **Download ZIP**.
+2. Unzip the file into a folder you plan to keep. The browser runs the extension from there.
+3. Go to `edge://extensions` in Edge, or `chrome://extensions` in Chrome.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked**.
+6. Select the `extension` folder inside the unzipped folder.
+7. Pin the Commitment icon to your toolbar.
+
+If you use Git, you can clone the project instead of downloading it:
+
+```
+git clone https://github.com/chriswu8/Commitment.git
+```
 
 ### 3. Enter your details
 
-1. Right-click the Commitment icon and choose **Options** (Chrome) or **Extension options** (Edge).
-2. Enter your GitHub username and paste your token.
-3. Click **Save**.
+1. Right-click the Commitment icon.
+2. Select **Options** in Chrome, or **Extension options** in Edge.
+3. Enter your GitHub username.
+4. Paste your token.
+5. Click **Save**.
 
-Both are stored only in your browser and sent only to GitHub.
+**Result:** The extension is ready. Your username and token are stored only in your browser and sent only to GitHub.
 
 ## How to use it
 
-**Click the Commitment icon** to show the panel, and click it again to hide it. Once it's on, the panel appears on every website you visit.
+Click the Commitment icon to show the panel. Click it again to hide it. While it's on, the panel appears on every website you visit.
 
-On pages where browsers block extensions, such as a new tab, the icon opens the same stats in a small window instead.
+**Note:** Browsers don't allow extensions on some pages, such as a new tab. There, the icon opens the same stats in a small window.
 
-Use the dropdown at the top of the panel to change the view:
+### Choose a view
+
+Use the dropdown at the top of the panel to change the view.
 
 ![The Year, Today, Week and Month views](docs/views.png)
 
 | View | What it shows |
 | --- | --- |
-| **Today** | Today's commits, split into public and private, how today's contributions compare with yesterday, your 30-day average and your longest streak ever |
+| **Today** | Today's commits, the change from yesterday, your 30-day average and your longest streak |
 | **Week** | This week, or the last 7 days |
-| **Month** | This month, or the last 30 days. Use **‹ ›** to move between months, or the calendar icon to jump to any month since you joined GitHub |
-| **Year** | The last 12 months, or the calendar year. Click **Expand** for bigger tiles with month and weekday labels |
+| **Month** | This month, or the last 30 days. Click **‹** or **›** to change the month, or the calendar icon to pick one |
+| **Year** | The last 12 months, or the calendar year. Click **Expand** for bigger tiles |
 
-How to read the panel:
+### Read the panel
 
-- **Flame:** your current streak, which is how many days in a row you've contributed.
-- **Public and Private:** in the Today view, click either one to list the repositories you committed to today, then click a repository to open it on GitHub. Private names appear only if your token has both the **repo** and **read:user** scopes ([how to add them](#troubleshooting)).
-- **Tile color:** brighter green means a busier day, compared with the busiest day in that view.
-- **White outline:** a day that hasn't happened yet.
-- **Contributions:** commits, pull requests, issues and code reviews, as counted on your GitHub profile.
+| Item | What it means |
+| --- | --- |
+| **Contributions** | Your commits, pull requests, issues and code reviews, as counted by GitHub |
+| **Flame** | Your streak, which is how many days in a row you've contributed |
+| **Tile** | One day. Brighter green means more contributions. Point at a tile to see its date and count |
+| **Outlined tile** | A day that hasn't happened yet |
+| **Public** and **Private** | Today's commits in public and private repositories. Click either one to list the repositories, then click a repository to open it |
 
-Point at a tile to see its date and count. While the panel is open, it checks for new contributions every 5 seconds and updates by itself. A new commit can take a little longer to appear, because GitHub has to count it first. The longest streak refreshes every 6 hours.
+The panel checks for new contributions every 5 seconds while it's open. A new commit can take longer to appear, because GitHub has to count it first. Your longest streak updates every 6 hours.
 
 ## Daily email reminder (optional)
 
-Set a daily commit goal and get an email on days you're below it. The goal is **1 commit** by default. The email comes at **8 PM** by default, which leaves you four hours to catch up, or at any time you choose.
+Set a daily commit goal, and get an email on days you haven't reached it. The default goal is **1 commit**, and the default time is **8 PM**.
+
+**Example:** Your goal is 5 commits and your time is 8 PM. If you have 3 commits at 8 PM, you get an email. If you have 5 or more, you don't.
 
 ![The Commitment settings page, with the email reminder turned on, a goal of 5 commits a day and the time set to 8 PM](docs/settings.png)
 
-1. Sign up at [resend.com](https://resend.com), a free email-sending service, with the address that should receive the reminders.
-2. In Resend, go to **API Keys > Create API Key**, choose **Sending access**, and copy the key.
-3. Open the extension's options, as in [step 3 of the install](#3-enter-your-details), and turn on **Email reminder**.
-4. Set your **Daily commit goal** with the slider, or with the number box next to it for goals above 99. Commits are counted like in the **Today** view, including private ones.
-5. Keep 8:00 PM, or select **Choose a time** and pick your own.
-6. Enter your email and the Resend key, then click **Send a test email**.
-7. When the test arrives, click **Save**.
+### 1. Get a Resend key
 
-Your browser needs to be open at that time. If it's closed, the reminder is sent when you open it later that day. The Resend key is stored only in your browser and sent only to Resend.
+[Resend](https://resend.com) is a free service that sends the emails. The key lets the extension use your Resend account.
 
-Resend delivers these emails only to the address you signed up with.
+1. Sign up at [resend.com](https://resend.com) with the email address where you want the reminders. Resend sends them only to that address.
+2. Go to **API Keys**, then click **Create API Key**.
+3. Select **Sending access**.
+4. Create the key, then copy it.
+
+### 2. Turn on the reminder
+
+1. Right-click the Commitment icon.
+2. Select **Options** in Chrome, or **Extension options** in Edge.
+3. Turn on **Email reminder**.
+4. Set your **Daily commit goal**. Use the slider, or type a number for a goal above 99.
+5. Keep **8:00 PM**, or select **Choose a time** and enter your own.
+6. Enter the email address you used for Resend.
+7. Paste your Resend key.
+8. Click **Send a test email**, then check your inbox.
+9. Click **Save**.
+
+**Result:** The page shows when the next check happens. Your Resend key is stored only in your browser and sent only to Resend.
+
+**Note:** Your browser must be open at the reminder time. If it's closed, the check happens when you next open it that day.
 
 <details>
-<summary>Get reminders even when your browser is closed</summary>
+<summary><b>Advanced: Get reminders when your browser is closed</b></summary>
 
-`reminder.py` sends a simpler reminder from your computer, without the browser. It doesn't use your commit goal: it emails you only on days with no contributions at all. It needs [Python](https://www.python.org/downloads/) 3.10 or newer and a Resend key (steps 1 and 2 above). Turn off **Email reminder** in the extension if you use it, or you'll get two emails.
+The `reminder.py` script sends reminders from your computer instead of your browser. It ignores your commit goal and emails you only on days with no contributions.
 
-1. In the project folder, copy `config.example.json` to `config.json` and fill it in:
+**Before you start:**
+
+- Install [Python](https://www.python.org/downloads/) 3.10 or newer.
+- [Get a Resend key](#1-get-a-resend-key).
+- Turn off **Email reminder** in the extension, or you'll get two emails.
+
+**Steps:**
+
+1. Open the project folder.
+2. Copy `config.example.json`, and name the copy `config.json`.
+3. Replace the sample values in `config.json` with your own. Leave `from_email` as it is.
    ```json
    {
      "user": "your-github-username",
@@ -106,17 +159,18 @@ Resend delivers these emails only to the address you signed up with.
      "from_email": "onboarding@resend.dev"
    }
    ```
-   Keep this file private. Git ignores it, so it won't be uploaded.
-2. Send yourself a test email:
+4. Open a terminal in the project folder, then send yourself a test email:
    ```
    python reminder.py --force
    ```
-3. On Windows, schedule it for 8 PM every day. Run this in PowerShell with the real path to `reminder.py`:
+5. Schedule the script to run every day at 8 PM. On Windows, run this in PowerShell with the real path to `reminder.py`:
    ```powershell
    schtasks /Create /SC DAILY /TN "Commitment daily reminder" /TR "python \"C:\path\to\Commitment\reminder.py\"" /ST 20:00
    ```
 
-To send from your own address, verify your domain in Resend and change `from_email`.
+**Note:** Keep `config.json` private, because it contains your token and key. Git ignores it, so it won't be uploaded.
+
+To send from your own address, verify your domain in Resend, then change `from_email`.
 
 </details>
 
