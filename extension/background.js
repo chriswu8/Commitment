@@ -236,7 +236,9 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 // Once the tab goes to another page, try the normal panel again.
 chrome.tabs.onUpdated.addListener((tabId, change) => {
-  if (change.status === "loading") chrome.action.setPopup({ tabId, popup: "" });
+  if (change.status !== "loading") return;
+  // Fails only if the tab has already closed, and then there's nothing to reset.
+  chrome.action.setPopup({ tabId, popup: "" }).catch(() => {});
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
