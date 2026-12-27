@@ -1,8 +1,8 @@
 # Commitment
 
-See your GitHub contributions and streak in a click, without visiting your GitHub profile.
+See your GitHub contributions and streak on any page, without opening a new tab.
 
-Commitment is a browser extension for **Microsoft Edge and Google Chrome**. **Its lightweight panel provides quick access to GitHub activity without leaving the current page or needing to open a new tab.** It can also email you on days when you're below your commit goal, while there's still time to catch up.
+Commitment is a browser extension for **Microsoft Edge and Google Chrome**. It can also email you on days when you're below your commit goal, while there's still time to catch up.
 
 ![The Commitment panel open on a web page, showing a month of contributions and a 47-day streak](docs/panel.png)
 
