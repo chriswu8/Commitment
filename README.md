@@ -122,12 +122,90 @@ To send from your own address, verify your domain in Resend and change `from_ema
 
 ## Troubleshooting
 
-- **"Add your GitHub username and token":** enter both in the extension's options ([step 3](#3-enter-your-details)).
-- **"GitHub returned HTTP 401":** your token is wrong or has expired. Create a new one and save it in the options.
-- **Private repositories aren't listed by name:** your token needs two more permissions.
-  1. Open [your GitHub tokens](https://github.com/settings/tokens) and click the one you use for Commitment.
-  2. Tick **repo**, and **read:user** under **user**. The **repo** scope also allows changes to your repositories, so skip this if the count is enough.
-  3. Click **Update token**. The token itself stays the same, so you don't need to paste it again.
-- **"Extension was reloaded; refresh this page":** refresh the page.
-- **You downloaded a newer version:** click the reload arrow on the Commitment card on the extensions page.
-- **The reminder doesn't arrive:** open the extension's options and click **Send a test email** to see what's wrong. Check your spam folder, and that the email is the one you signed up to Resend with.
+Select a problem to see how to fix it.
+
+<details>
+<summary><b>The panel says "Add your GitHub username and token"</b></summary>
+
+The extension doesn't have your GitHub details yet.
+
+1. Right-click the Commitment icon.
+2. Select **Options** in Chrome, or **Extension options** in Edge.
+3. Enter your GitHub username and token. To create a token, see [Create a GitHub token](#1-create-a-github-token).
+4. Click **Save**.
+
+**Result:** The panel shows your contributions the next time you open it.
+
+</details>
+
+<details>
+<summary><b>The panel says "GitHub returned HTTP 401"</b></summary>
+
+GitHub rejected your token because it's incorrect, expired or deleted.
+
+1. [Create a new GitHub token](#1-create-a-github-token) and copy it.
+2. Right-click the Commitment icon.
+3. Select **Options** in Chrome, or **Extension options** in Edge.
+4. Replace the old token with the new one.
+5. Click **Save**.
+
+**Result:** The error is gone the next time you open the panel.
+
+</details>
+
+<details>
+<summary><b>The panel says "Extension was reloaded; refresh this page"</b></summary>
+
+The page was already open when the extension was updated or reloaded, so it's still using the old version.
+
+1. Refresh the page.
+2. Click the Commitment icon if the panel doesn't appear.
+
+</details>
+
+<details>
+<summary><b>Private repositories aren't listed by name</b></summary>
+
+Your token can count private contributions, but it can't see which repositories they belong to.
+
+**Before you start:** The **repo** scope also allows changes to your repositories. Skip these steps if the count is enough.
+
+1. Open [your GitHub tokens](https://github.com/settings/tokens).
+2. Click the token you use for Commitment.
+3. Select the **repo** checkbox.
+4. Select the **read:user** checkbox, under **user**.
+5. Click **Update token**.
+
+**Result:** Clicking **Private** in the **Today** view lists the repositories by name. The token itself stays the same, so you don't need to enter it again.
+
+</details>
+
+<details>
+<summary><b>The reminder email doesn't arrive</b></summary>
+
+A test email shows whether the problem is your email address, your Resend key or your spam filter.
+
+1. Right-click the Commitment icon.
+2. Select **Options** in Chrome, or **Extension options** in Edge.
+3. Check that **Email reminder** is on.
+4. Check that **Your email** is the address you signed up to Resend with.
+5. Click **Send a test email**.
+6. Fix the problem if an error appears next to the button, then send another test.
+7. Check your inbox and your spam folder.
+8. Click **Save**.
+
+**Note:** The email is sent only on days you're below your commit goal, and only while your browser is open.
+
+</details>
+
+<details>
+<summary><b>A newer version doesn't show up after you download it</b></summary>
+
+The browser keeps using the old version until you reload the extension.
+
+1. Replace the files in your existing `extension` folder with the new ones.
+2. Go to `edge://extensions` in Edge, or `chrome://extensions` in Chrome.
+3. Click the reload arrow on the Commitment card.
+4. Refresh any pages you already have open.
+
+</details>
