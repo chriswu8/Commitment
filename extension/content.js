@@ -704,7 +704,8 @@
       const note = el("p", null, `${what} because your token can't see them. To list private repositories, tick `);
       const link = repoLink("", "https://github.com/settings/tokens");
       link.textContent = "Open your GitHub tokens";
-      note.append(el("b", null, "repo"), " on your token and save it. ", link);
+      link.style.whiteSpace = "nowrap";
+      note.append(el("b", null, "repo"), " and ", el("b", null, "read:user"), " on your token and save it. ", link);
       dialog.appendChild(note);
     }
   }
