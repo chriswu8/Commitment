@@ -54,6 +54,16 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.ghc-loading .ghc-streak-n {
+  color: #8b949e;
+  animation: ghc-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ghc-pulse {
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghc-loading .ghc-streak-n { animation: none; }
+}
 .ghc-range {
   background: #21262d;
   color: #e6edf3;

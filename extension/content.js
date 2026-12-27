@@ -350,7 +350,6 @@
     // Streak: a bolt character inline with the number of days in a row with a commit.
     // Plain text on the same line avoids any icon-alignment problems.
     const streak = el("span", "ghc-streak");
-    streak.title = "Current streak (days in a row with contributions)";
     // Gradient flame: blue-white hot base shading to pale gold tip, with a few sparks drifting up.
     streak.innerHTML =
       '<svg width="17" height="24" viewBox="-22 -50 46 68" aria-hidden="true" ' +
@@ -366,7 +365,8 @@
       '<circle cx="-12" cy="-36" r="1.2" fill="#FDE68A"/><circle cx="12" cy="-40" r="1" fill="#FEF9C3"/>' +
       '<circle cx="17" cy="-22" r="0.9" fill="#FDE68A"/><circle cx="-17" cy="-28" r="0.9" fill="#FEF9C3"/>' +
       "</svg>";
-    streak.appendChild(el("span", "ghc-streak-n", "0"));
+    // A dash until the real number arrives, because 0 would look like a lost streak.
+    streak.appendChild(el("span", "ghc-streak-n", "–"));
     head.appendChild(streak);
 
     const select = el("select", "ghc-range");
@@ -447,11 +447,19 @@
     document.documentElement.appendChild(panel);
   }
 
+  // The dash pulses while the first numbers load, and stays still if they can't be loaded.
+  function setStreakState(title, loading = false) {
+    const streak = panel.querySelector(".ghc-streak");
+    streak.title = title;
+    streak.classList.toggle("ghc-loading", loading);
+  }
+
   function render(d) {
     if (lastData && lastData.created !== d.created) olderYears.clear(); // different GitHub account
     lastData = d;
     const streakValue = String(currentStreak(d.days));
     panel.querySelector(".ghc-streak-n").textContent = streakValue;
+    setStreakState("Current streak (days in a row with contributions)");
     // Widen the panel for long streaks (4+ digits) so the header doesn't get cramped.
     const extraDigits = Math.max(0, streakValue.length - 3);
     const expanded = range === "year" && yearExpanded;
@@ -741,6 +749,7 @@
   async function refresh(quiet = false) {
     if (!panel) return;
     if (!quiet) panel.querySelector(".ghc-foot").textContent = "Updating…";
+    if (!lastData) setStreakState("Loading your streak…", true);
     let res;
     try {
       res = await chrome.runtime.sendMessage({ type: "stats" });
@@ -749,6 +758,7 @@
     }
     if (!res || !res.ok) {
       panel.querySelector(".ghc-foot").textContent = (res && res.error) || "No response";
+      if (!lastData) setStreakState("Couldn't load your streak");
       return;
     }
     render(res.data);
