@@ -40,7 +40,7 @@ Private contributions are the ones you make in private repositories. GitHub shar
 
 **Result:** The panel includes your private contributions. It counts them all as commits, because GitHub doesn't say what type they are.
 
-To also see the names of your private repositories, follow the steps under **Private repositories aren't listed by name** in [Troubleshooting](#troubleshooting).
+To also see the names of your private repositories, follow the steps under **Private repositories aren't listed by name** on the [troubleshooting page](https://chriswu8.github.io/Commitment/).
 
 </details>
 
@@ -176,90 +176,4 @@ To send from your own address, verify your domain in Resend, then change `from_e
 
 ## Troubleshooting
 
-Select a problem to see how to fix it. You can also read these steps on the [troubleshooting page](https://chriswu8.github.io/Commitment/).
-
-<details>
-<summary><b>The panel says "Add your GitHub username and token"</b></summary>
-
-The extension doesn't have your GitHub details yet.
-
-1. Right-click the Commitment icon.
-2. Select **Options** in Chrome, or **Extension options** in Edge.
-3. Enter your GitHub username and token. To create a token, see [Create a GitHub token](#1-create-a-github-token).
-4. Click **Save**.
-
-**Result:** The panel shows your contributions the next time you open it.
-
-</details>
-
-<details>
-<summary><b>The panel says "GitHub returned HTTP 401"</b></summary>
-
-GitHub rejected your token because it's incorrect, expired or deleted.
-
-1. [Create a new GitHub token](#1-create-a-github-token) and copy it.
-2. Right-click the Commitment icon.
-3. Select **Options** in Chrome, or **Extension options** in Edge.
-4. Replace the old token with the new one.
-5. Click **Save**.
-
-**Result:** The error is gone the next time you open the panel.
-
-</details>
-
-<details>
-<summary><b>The panel says "Extension was reloaded; refresh this page"</b></summary>
-
-The page was already open when the extension was updated or reloaded, so it's still using the old version.
-
-1. Refresh the page.
-2. Click the Commitment icon if the panel doesn't appear.
-
-</details>
-
-<details>
-<summary><b>Private repositories aren't listed by name</b></summary>
-
-Your token can count private contributions, but it can't see which repositories they belong to.
-
-**Before you start:** The **repo** scope also allows changes to your repositories. Skip these steps if the count is enough.
-
-1. Open [your GitHub tokens](https://github.com/settings/tokens).
-2. Click the token you use for Commitment.
-3. Select the **repo** checkbox.
-4. Select the **read:user** checkbox, under **user**.
-5. Click **Update token**.
-
-**Result:** Clicking **Private** in the **Today** view lists the repositories by name. The token itself stays the same, so you don't need to enter it again.
-
-</details>
-
-<details>
-<summary><b>The reminder email doesn't arrive</b></summary>
-
-A test email shows whether the problem is your email address, your Resend key or your spam filter.
-
-1. Right-click the Commitment icon.
-2. Select **Options** in Chrome, or **Extension options** in Edge.
-3. Check that **Email reminder** is on.
-4. Check that **Your email** is the address you signed up to Resend with.
-5. Click **Send a test email**.
-6. Fix the problem if an error appears next to the button, then send another test.
-7. Check your inbox and your spam folder.
-8. Click **Save**.
-
-**Note:** The email is sent only on days you're below your commit goal, and only while your browser is open.
-
-</details>
-
-<details>
-<summary><b>A newer version doesn't show up after you download it</b></summary>
-
-The browser keeps using the old version until you reload the extension.
-
-1. Replace the files in your existing `extension` folder with the new ones.
-2. Go to `edge://extensions` in Edge, or `chrome://extensions` in Chrome.
-3. Click the reload arrow on the Commitment card.
-4. Refresh any pages you already have open.
-
-</details>
+If something isn't working, see the [troubleshooting page](https://chriswu8.github.io/Commitment/).
