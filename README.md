@@ -66,7 +66,7 @@ Use the dropdown at the top of the panel to change the view:
 How to read the panel:
 
 - **Flame:** your current streak, which is how many days in a row you've contributed.
-- **Public and Private:** in the Today view, click either one to list the repositories you committed to today, then click a repository to open it on GitHub. Private names appear only if your token has both the **repo** and **read:user** scopes.
+- **Public and Private:** in the Today view, click either one to list the repositories you committed to today, then click a repository to open it on GitHub. Private names appear only if your token has both the **repo** and **read:user** scopes ([how to add them](#troubleshooting)).
 - **Tile color:** brighter green means a busier day, compared with the busiest day in that view.
 - **White outline:** a day that hasn't happened yet.
 - **Contributions:** commits, pull requests, issues and code reviews, as counted on your GitHub profile.
@@ -124,6 +124,10 @@ To send from your own address, verify your domain in Resend and change `from_ema
 
 - **"Add your GitHub username and token":** enter both in the extension's options ([step 3](#3-enter-your-details)).
 - **"GitHub returned HTTP 401":** your token is wrong or has expired. Create a new one and save it in the options.
+- **Private repositories aren't listed by name:** your token needs two more permissions.
+  1. Open [your GitHub tokens](https://github.com/settings/tokens) and click the one you use for Commitment.
+  2. Tick **repo**, and **read:user** under **user**. The **repo** scope also allows changes to your repositories, so skip this if the count is enough.
+  3. Click **Update token**. The token itself stays the same, so you don't need to paste it again.
 - **"Extension was reloaded; refresh this page":** refresh the page.
 - **You downloaded a newer version:** click the reload arrow on the Commitment card on the extensions page.
 - **The reminder doesn't arrive:** open the extension's options and click **Send a test email** to see what's wrong. Check your spam folder, and that the email is the one you signed up to Resend with.
