@@ -389,7 +389,11 @@
     close.title = "Hide panel";
     close.addEventListener("click", () => {
       if (IN_POPUP) window.close();
-      else chrome.storage.local.set({ enabled: false });
+      else {
+        hide();
+        // Fails only if the extension was reloaded, and the panel is hidden either way.
+        chrome.runtime.sendMessage({ type: "panelClosed" }).catch(() => {});
+      }
     });
     head.appendChild(close);
 
@@ -783,13 +787,23 @@
     timer = checkTimer = null;
   }
 
-  chrome.storage.local.get(["enabled", "panelRange", "weekMode", "monthMode", "yearMode", "yearExpanded"], (v) => {
+  chrome.storage.local.get(["panelRange", "weekMode", "monthMode", "yearMode", "yearExpanded"], (v) => {
     if (v.panelRange) range = v.panelRange;
     if (v.weekMode) weekMode = v.weekMode;
     if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
     yearExpanded = !!v.yearExpanded;
-    if (v.enabled || IN_POPUP) show();
+    if (IN_POPUP) {
+      show();
+      return;
+    }
+    // Whether the panel is open is remembered for each tab separately.
+    chrome.runtime
+      .sendMessage({ type: "panelWanted" })
+      .then((res) => {
+        if (res && res.visible) show();
+      })
+      .catch(() => {});
   });
 
   // Catch up right away when the user comes back to the tab.
@@ -797,20 +811,16 @@
     if (checkTimer) check();
   });
 
-  // The popup is open or closed; it doesn't follow the on/off setting for web pages.
+  // The popup is open or closed by the browser, so it takes no show or hide messages.
   if (IN_POPUP) return;
 
   // Lets the toolbar click know this tab has a live script, and whether its panel is showing.
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === "panel-state") {
       sendResponse({ visible: !!panel && panel.style.display !== "none" });
-    }
-  });
-
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local") return;
-    if ("enabled" in changes) {
-      changes.enabled.newValue ? show() : hide();
+    } else if (msg && msg.type === "panel-set") {
+      msg.visible ? show() : hide();
+      sendResponse({});
     }
   });
 })();

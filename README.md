@@ -72,7 +72,7 @@ git clone https://github.com/chriswu8/Commitment.git
 
 ## How to use it
 
-Click the Commitment icon to show the panel. Click it again to hide it. While it's on, the panel appears on every website you visit.
+Click the Commitment icon to show the panel. Click it again to hide it. The panel opens only in the tab you're on, so it doesn't cover your other pages. It stays open there as you move between pages, until you hide it or close the tab.
 
 **Note:** Browsers don't allow extensions on some pages, such as a new tab. There, the icon opens the same stats in a small window.
 

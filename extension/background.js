@@ -208,6 +208,35 @@ async function loadStats() {
   };
 }
 
+// The panel is shown or hidden per tab, so it never covers a page you didn't open it on. Session
+// storage remembers it while the service worker sleeps and across page loads in that tab.
+const panelKey = (tabId) => `panel:${tabId}`;
+
+async function panelVisible(tabId) {
+  const key = panelKey(tabId);
+  return !!(await chrome.storage.session.get(key))[key];
+}
+
+function setPanelVisible(tabId, visible) {
+  const key = panelKey(tabId);
+  return visible ? chrome.storage.session.set({ [key]: true }) : chrome.storage.session.remove(key);
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => setPanelVisible(tabId, false));
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!sender.tab) return false;
+  if (msg && msg.type === "panelWanted") {
+    panelVisible(sender.tab.id).then((visible) => sendResponse({ visible }));
+    return true;
+  }
+  if (msg && msg.type === "panelClosed") {
+    setPanelVisible(sender.tab.id, false).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  return false;
+});
+
 // Toggle based on what the clicked tab actually shows. Tabs opened before the extension was
 // installed or reloaded have no live content script, so inject it there and show the panel.
 chrome.action.onClicked.addListener(async (tab) => {
@@ -218,17 +247,21 @@ chrome.action.onClicked.addListener(async (tab) => {
     // No live content script in this tab.
   }
   if (state) {
-    await chrome.storage.local.set({ enabled: !state.visible });
+    const visible = !state.visible;
+    await setPanelVisible(tab.id, visible);
+    await chrome.tabs.sendMessage(tab.id, { type: "panel-set", visible }).catch(() => {});
     return;
   }
   try {
+    // Saved first, because the injected script asks for it as it starts.
+    await setPanelVisible(tab.id, true);
     await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ["panel.css"] });
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
-    await chrome.storage.local.set({ enabled: true });
   } catch {
     // New tab pages, browser settings and extension stores don't allow extensions to add panels,
     // so show the same panel in a popup under the icon. It stays set for this tab, so later
     // clicks open and close it directly.
+    await setPanelVisible(tab.id, false);
     await chrome.action.setPopup({ tabId: tab.id, popup: "popup.html" });
     await chrome.action.openPopup({ windowId: tab.windowId });
   }
