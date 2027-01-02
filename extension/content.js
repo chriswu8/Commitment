@@ -793,18 +793,24 @@
     if (v.monthMode) monthMode = v.monthMode;
     if (v.yearMode) yearMode = v.yearMode;
     yearExpanded = !!v.yearExpanded;
-    if (IN_POPUP) {
-      show();
-      return;
-    }
-    // Whether the panel is open is remembered for each tab separately.
+    if (IN_POPUP) show();
+    else syncVisibility();
+  });
+
+  function isVisible() {
+    return !!panel && panel.style.display !== "none";
+  }
+
+  // Whether the panel is open is remembered for each tab separately.
+  function syncVisibility() {
     chrome.runtime
       .sendMessage({ type: "panelWanted" })
       .then((res) => {
-        if (res && res.visible) show();
+        if (!res || res.visible === isVisible()) return;
+        res.visible ? show() : hide();
       })
-      .catch(() => {});
-  });
+      .catch(() => {}); // the extension was reloaded, so there's nothing to ask
+  }
 
   // Catch up right away when the user comes back to the tab.
   document.addEventListener("visibilitychange", () => {
@@ -815,9 +821,14 @@
   if (IN_POPUP) return;
 
   // Lets the toolbar click know this tab has a live script, and whether its panel is showing.
+  // Back and Forward can restore a page as it was left, which may no longer match the tab.
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) syncVisibility();
+  });
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === "panel-state") {
-      sendResponse({ visible: !!panel && panel.style.display !== "none" });
+      sendResponse({ visible: isVisible() });
     } else if (msg && msg.type === "panel-set") {
       msg.visible ? show() : hide();
       sendResponse({});
